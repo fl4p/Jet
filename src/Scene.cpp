@@ -2,7 +2,11 @@
 #include "TrigLUT.hpp"
 #include "Renderer.hpp"
 #include "BlendSpans.hpp"
+#include "WireSwap565.hpp"
 #include "JetConfig.hpp"
+#if JET_PROFILE
+#include "JetProf.hpp"
+#endif
 #include <cstring> // For memset
 #include <algorithm> // For std::min, std::max
 #include <cmath> // For sqrtf (per-object distance fade / LOD pick)
@@ -130,13 +134,23 @@ bool Scene::cullObject(Object* obj,
             return false;   // fully inside — skip the 8-corner test
     }
 
-    const bool rotated = obj->rotation.x != 0 || obj->rotation.y != 0 || obj->rotation.z != 0;
+    const bool rotated = obj->rotation.x != 0 || obj->rotation.y != 0 || obj->rotation.z != 0
+                         || obj->rotationFloat;
     int32_t objCosX=FIXED_POINT_SCALE, objSinX=0, objCosY=FIXED_POINT_SCALE, objSinY=0;
     int32_t objCosZ=FIXED_POINT_SCALE, objSinZ=0;
     if (rotated) {
+#if FLOAT_CAMERA_ANGLES
+        if (obj->rotationFloat) {
+            objCosX=(int32_t)(lookupCos(obj->rotFx)*FIXED_POINT_SCALE); objSinX=(int32_t)(lookupSin(obj->rotFx)*FIXED_POINT_SCALE);
+            objCosY=(int32_t)(lookupCos(obj->rotFy)*FIXED_POINT_SCALE); objSinY=(int32_t)(lookupSin(obj->rotFy)*FIXED_POINT_SCALE);
+            objCosZ=(int32_t)(lookupCos(obj->rotFz)*FIXED_POINT_SCALE); objSinZ=(int32_t)(lookupSin(obj->rotFz)*FIXED_POINT_SCALE);
+        } else
+#endif
+        {
         objCosX=lookupCosI(obj->rotation.x); objSinX=lookupSinI(obj->rotation.x);
         objCosY=lookupCosI(obj->rotation.y); objSinY=lookupSinI(obj->rotation.y);
         objCosZ=lookupCosI(obj->rotation.z); objSinZ=lookupSinI(obj->rotation.z);
+        }
     }
 
     for (int i = 0; i < 8; ++i) {
@@ -210,6 +224,32 @@ Scene::~Scene() {
         delete postFX;
         postFX = nullptr;
     }
+}
+
+void Scene::reserveQueues(size_t n) {
+    renderQueue.reserve(n);
+    for (auto& v : bandOrder) v.reserve(n / 2);
+    renderBuckets.reserve(n);
+    renderYSpan.reserve(2 * n);
+    renderOrder.reserve(n);
+#if TEXTURE_MAPPING
+    textureQueue.reserve(n);
+#endif
+}
+
+void Scene::buildBandLists(int bandRows) {
+    bandListRows = 0;
+    if (bandRows <= 0) return;
+    const int nb = (screenHeight + bandRows - 1) / bandRows;
+    if (nb > MaxBandLists) return;
+    for (int b = 0; b < nb; ++b) bandOrder[b].clear();
+    for (const int32_t idx : renderOrder) {
+        int b0 = renderYSpan[2 * idx] / bandRows, b1 = renderYSpan[2 * idx + 1] / bandRows;
+        if (b0 < 0) b0 = 0;
+        if (b1 >= nb) b1 = nb - 1;
+        for (int b = b0; b <= b1; ++b) bandOrder[b].push_back(idx);
+    }
+    bandListRows = bandRows;
 }
 
 void Scene::setFramebuffer(uint16_t *newBuffer) {
@@ -377,8 +417,8 @@ void PERF_CRITICAL Scene::clearBuffers() {
                 #if DEBUG_OVERDRAW
                 const uint16_t lineColor = 0;
                 #else
-                const uint16_t lineColor = backgroundGradientColors
-                                           ? backgroundGradientColors[y] : backcolor;
+                const uint16_t lineColor = jetWs565(backgroundGradientColors
+                                           ? backgroundGradientColors[y] : backcolor);
                 #endif
                 uint16_t* row = framebuffer + y * screenWidth;
                 for (int x = 0; x < screenWidth; ++x) {
@@ -396,7 +436,7 @@ void PERF_CRITICAL Scene::clearBuffers() {
                 uint16_t lineColor = 0;
                 uint32_t lineColor32 = 0;
                 #else
-                uint16_t lineColor = backgroundGradientColors ? backgroundGradientColors[y] : backcolor;
+                uint16_t lineColor = jetWs565(backgroundGradientColors ? backgroundGradientColors[y] : backcolor);
                 uint32_t lineColor32 = (lineColor << 16) | lineColor;
                 #endif
                 #if HALF_WIDTH_BUFFERS
@@ -453,7 +493,8 @@ void PERF_CRITICAL Scene::clearBuffers() {
             // assigned to this band (critical for virtual-base-pointer band
             // rendering where the buffer only covers [yBandMin, yBandMax)).
             const int yClearStart = renderer ? renderer->yBandMin             : 0;
-            const int yClearEnd   = renderer ? std::min(renderer->yBandMax, rowCount) : rowCount;
+            int yClearEnd   = renderer ? std::min(renderer->yBandMax, rowCount) : rowCount;
+            if (backgroundClearMaxRows > 0) yClearEnd = std::min(yClearEnd, backgroundClearMaxRows);
             for (int y = yClearStart; y < yClearEnd; ++y) {
                 #if DEBUG_OVERDRAW
                 const uint16_t lineColor = 0;
@@ -463,9 +504,9 @@ void PERF_CRITICAL Scene::clearBuffers() {
                 // is half-height (HALF_WIDTH_BUFFERS implies a y/2-style
                 // layout in some configs), index by `y` directly because
                 // rowCount already accounts for the halving.
-                const uint16_t lineColor = backgroundGradientColors
+                const uint16_t lineColor = jetWs565(backgroundGradientColors
                                            ? backgroundGradientColors[y * (screenHeight / rowCount)]
-                                           : backcolor;
+                                           : backcolor);
                 #endif
                 const uint32_t lineColor32 = ((uint32_t)lineColor << 16) | lineColor;
                 uint32_t* lineStart = framebuffer32 + y * row32;
@@ -500,6 +541,9 @@ void PERF_CRITICAL Scene::clearBuffers() {
 
 void Scene::prepareFrame() {
     if (!camera) return;
+#if JET_PROFILE
+    uint32_t jp0 = jet_prof_now();
+#endif
     // renderEvenLines drives the frame-parity selection used by both interlaced
     // and checkerboard modes.  In interlaced mode it selects which rows to draw;
     // in checkerboard mode it selects which (x+y) pixel parity to draw.  When
@@ -616,6 +660,9 @@ void Scene::prepareFrame() {
 
     renderQueue.clear();
     renderBuckets.clear();
+    renderYSpan.clear();
+    bandListRows = 0;
+
 #if TEXTURE_MAPPING
     textureQueue.clear();
 #endif
@@ -623,6 +670,7 @@ void Scene::prepareFrame() {
 
     for (auto obj : objects) {
         if (!obj->enabled) continue;
+        if (obj->triangles.empty() && obj->lodMeshes.empty()) continue;   // nothing to draw: skip the per-object setup
         // 1) Quick sphere far-cull before the expensive 8-corner AABB test.
         //    distSq to the object centre is computed unconditionally so it
         //    is also available for the fade ramps and LOD pick below,
@@ -732,6 +780,9 @@ void Scene::prepareFrame() {
     lastFrameDrawnObjects   = drawnObjs;
     lastFrameDrawnTriangles = static_cast<int>(renderQueue.size());
 
+#if JET_PROFILE
+    { const uint32_t jp1 = jet_prof_now(); jet_prof_cyc[JP_XFORM] += jp1 - jp0; jp0 = jp1; }
+#endif
     // 3) Global painter's sort. Three bands:
     //      0. noWriteZBuffer  — drawn first, so later geometry paints over
     //                           them (e.g. skyboxes).
@@ -774,6 +825,9 @@ void Scene::prepareFrame() {
             renderOrder[0] = 0;
         }
     }
+#if JET_PROFILE
+    jet_prof_cyc[JP_SORT] += jet_prof_now() - jp0; ++jet_prof_cnt[JP_SORT];
+#endif
 }  // end prepareFrame()
 
 void Scene::clearBand(int yMin, int yMax) {
@@ -784,6 +838,9 @@ void Scene::clearBand(int yMin, int yMax) {
 }
 
 void Scene::rasterizeBand(int yMin, int yMax, uint8_t* triangleFlags) {
+#if JET_PROFILE
+    const uint32_t jp0 = jet_prof_now();
+#endif
     // Create a thread-local copy of the rasteriser so each band worker has
     // its own yBandMin/yBandMax. Only framebuffer/zbuffer ptrs are shared;
     // writes go to non-overlapping y regions so there is no write race.
@@ -796,10 +853,46 @@ void Scene::rasterizeBand(int yMin, int yMax, uint8_t* triangleFlags) {
     // inside drawTriangle (alpha=0, zero-area, near/far Z, degenerate
     // denom) return false and don't count toward the rasterized total.
     int rasterized = 0;
-    for (const int32_t idx : renderOrder) {
+    // Per-band list when the caller built one for this band layout, else the
+    // full painter's order with a per-triangle y-span test.
+    const bool useList = bandListRows > 0 && yMin % bandListRows == 0 && yMax - yMin <= bandListRows
+                         && yMin / bandListRows < MaxBandLists;
+    const std::vector<int32_t>& walk = useList ? bandOrder[yMin / bandListRows] : renderOrder;
+    for (const int32_t idx : walk) {
+        if (!useList && (renderYSpan[2 * idx + 1] < yMin || renderYSpan[2 * idx] >= yMax)) continue;
         const RenderTri& t = renderQueue[idx];
-        if (std::max({t.v1.position.y, t.v2.position.y, t.v3.position.y}) < yMin ||
-            std::min({t.v1.position.y, t.v2.position.y, t.v3.position.y}) >= yMax) continue;
+#if JET_FLAT_KERNEL
+        if (t.flatOpaque && !bandRast.wireframeMode && !bandRast.interlacedMode && !bandRast.checkerboardMode) {
+            // drawTriangleImpl's bounding box (even-aligned) and clamps, verbatim
+            const int32_t x1 = t.v1.position.x, x2 = t.v2.position.x, x3 = t.v3.position.x;
+            const int32_t y1 = t.v1.position.y, y2 = t.v2.position.y, y3 = t.v3.position.y;
+            int32_t minX = std::min({x1, x2, x3}) & ~1, maxX = std::max({x1, x2, x3}) & ~1;
+            int32_t minY = std::min({y1, y2, y3}) & ~1, maxY = std::max({y1, y2, y3}) & ~1;
+#if SKIP_ZERO_AREA_TRIANGLES
+            if (minX == maxX || minY == maxY) continue;
+#endif
+            minX = std::max<int32_t>(minX, 0);
+            maxX = std::min<int32_t>(maxX, screenWidth - 1);
+            minY = std::max<int32_t>(minY, yMin);
+            maxY = std::min<int32_t>(maxY, std::min(yMax - 1, screenHeight - 1));
+            if (minY > maxY) continue;
+#if JET_PROFILE
+            const uint32_t jpk = jet_prof_now();
+#endif
+            const int rows = bandRast.drawFlatOpaque(x1, y1, x2, y2, x3, y3, minX, maxX, minY, maxY, t.flatColor);
+            if (rows >= 0) {
+#if JET_PROFILE
+                ++jet_prof_cnt[JP_TRI_SETUP];
+                jet_prof_cnt[JP_TRI_ROWS] += (uint32_t)rows;
+                jet_prof_cyc[JP_TRI_ROWS] += jet_prof_now() - jpk;
+#endif
+                ++rasterized;
+                if (triangleFlags) triangleFlags[idx] = 1;
+                continue;
+            }
+            // huge coordinates / degenerate: fall through to the general path
+        }
+#endif
 #if MAX_PICK_QUERIES > 0
         bandRast.currentPickObject        = t.sourceObject;
         bandRast.currentPickTriangleIndex = t.sourceTriangleIndex;
@@ -825,6 +918,9 @@ void Scene::rasterizeBand(int yMin, int yMax, uint8_t* triangleFlags) {
         }
     }
     if (!triangleFlags) lastFrameRasterizedTriangles = rasterized;
+#if JET_PROFILE
+    jet_prof_cyc[JP_BAND_WALK] += jet_prof_now() - jp0; ++jet_prof_cnt[JP_BAND_WALK];
+#endif
 }
 
 void Scene::render(RasterExecutor executor) {
@@ -994,6 +1090,9 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
                                      int32_t camCosZ, int32_t camSinZ,
                                      uint8_t objAlpha,
                                      Object* meshSource) {
+#if JET_PROFILE
+    const uint32_t jpo0 = jet_prof_now();
+#endif
     // meshSource decouples "which mesh do we rasterise" from "where / how
     // does the object live in the world". Defaults to obj itself, so the
     // non-LOD path is unchanged. When the global LOD system picks a
@@ -1027,7 +1126,7 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
     // rotation block when the object has zero rotation (true for most static
     // scenery), saving 12 mul + 6 div + 9 add per vertex.
     const bool objHasRotation = !isBillboard &&
-        (obj->rotation.x != 0 || obj->rotation.y != 0 || obj->rotation.z != 0);
+        (obj->rotation.x != 0 || obj->rotation.y != 0 || obj->rotation.z != 0 || obj->rotationFloat);
 
     // Composed object rotation matrix (Rz * Ry * Rx, since the previous
     // per-vertex code applied X→Y→Z). Storing all 9 entries at
@@ -1048,12 +1147,25 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
     float fObjM10=0.0f, fObjM11=1.0f, fObjM12=0.0f;
     float fObjM20=0.0f, fObjM21=0.0f, fObjM22=1.0f;
     if (objHasRotation) {
-        const int32_t cx = lookupCosI(obj->rotation.x);
-        const int32_t sx = lookupSinI(obj->rotation.x);
-        const int32_t cy = lookupCosI(obj->rotation.y);
-        const int32_t sy = lookupSinI(obj->rotation.y);
-        const int32_t cz = lookupCosI(obj->rotation.z);
-        const int32_t sz = lookupSinI(obj->rotation.z);
+#if FLOAT_CAMERA_ANGLES
+        int32_t cx, sx, cy, sy, cz, sz;
+        if (obj->rotationFloat) {
+            cx = (int32_t)(lookupCos(obj->rotFx)*FIXED_POINT_SCALE);
+            sx = (int32_t)(lookupSin(obj->rotFx)*FIXED_POINT_SCALE);
+            cy = (int32_t)(lookupCos(obj->rotFy)*FIXED_POINT_SCALE);
+            sy = (int32_t)(lookupSin(obj->rotFy)*FIXED_POINT_SCALE);
+            cz = (int32_t)(lookupCos(obj->rotFz)*FIXED_POINT_SCALE);
+            sz = (int32_t)(lookupSin(obj->rotFz)*FIXED_POINT_SCALE);
+        } else
+#endif
+        {
+        const int32_t cx_ = lookupCosI(obj->rotation.x); cx = cx_;
+        const int32_t sx_ = lookupSinI(obj->rotation.x); sx = sx_;
+        const int32_t cy_ = lookupCosI(obj->rotation.y); cy = cy_;
+        const int32_t sy_ = lookupSinI(obj->rotation.y); sy = sy_;
+        const int32_t cz_ = lookupCosI(obj->rotation.z); cz = cz_;
+        const int32_t sz_ = lookupSinI(obj->rotation.z); sz = sz_;
+        }
         // K = Ry * Rx (at FPS scale; trig-product entries divided once).
         const int32_t k00 = cy;
         const int32_t k01 = (int32_t)((int64_t)sy * sx / FIXED_POINT_SCALE);
@@ -1139,7 +1251,7 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
     uint16_t objLightIntensity = 0;
     uint8_t  objDiffuseCoef = 255;
     if (directionalLight && !meshSource->triangles.empty()) {
-        bool allNonSpecular = true;
+        bool allNonSpecular = true;                  // hint 1/2: known, skip the walk; hint 0: scan below
         // Per-triangle material walk. Cheap — a handful of byte loads
         // per face — and exits early on the first specular material we
         // hit so specular-heavy objects (vehicles with shiny paint)
@@ -1152,6 +1264,7 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
         // (view-space) and there's no place to feed cached brightness
         // back in. FLAT and GOURAUD both consume a per-triangle/vertex
         // scalar brightness so they slot the cache in cleanly.
+        if (obj->lightHint == 0)
         for (const auto& tri : meshSource->triangles) {
             if (!tri.material) continue;
             if (tri.material->specular != 0 ||
@@ -1232,6 +1345,11 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
 
     // Transform vertices and normals, writing only live projected attributes.
     const Vector3* packedPositions = meshSource->cachedPositions();
+#if JET_PROFILE
+    jet_prof_cnt[JP_XFORM] += (uint32_t)vertCount;
+    const uint32_t jpv0 = jet_prof_now();
+    jet_prof_cyc[JP_OBJ] += jpv0 - jpo0;
+#endif
     for (size_t vi = 0; vi < vertCount; ++vi) {
         const Object::Vertex& srcVert = meshSource->vertices[vi];
         PipelineVertex& dst = transformedVertices[vi];
@@ -1253,7 +1371,22 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
         // Perspective projection — float fovFactor lets us use a reciprocal
         // multiply instead of 64-bit integer divide, leveraging the hardware
         // FPU on ESP32-S3/P4 (64-bit div is software-emulated on those cores).
+#if defined(__XTENSA__) && defined(ESP_PLATFORM)
+        // The LX7 FPU has no divide: 1/z through __divsf3 in ROM costs ~100
+        // cycles per vertex. recip0.s seed + two Newton steps gives full
+        // float precision in ~10 cycles.
+        float invZ;
+        {
+            const float fz = (float)pos.z;
+            float r;
+            __asm__("recip0.s %0, %1" : "=f"(r) : "f"(fz));
+            r = r * (2.0f - fz * r);
+            r = r * (2.0f - fz * r);
+            invZ = fovFactor * r;
+        }
+#else
         const float invZ = fovFactor / (float)pos.z;
+#endif
         dst.position.x = (int32_t)(pos.x * invZ) + screenWidth / 2;
         dst.position.y = screenHeight / 2 - (int32_t)(pos.y * invZ);
         dst.position.z = pos.z;
@@ -1268,14 +1401,23 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
         // verts of a face share the same normal (computeFlatNormals
         // stamps identical normals) so the per-triangle FLAT path can
         // pick any one — it uses v1 already.
-        dst.lambertBrightness = objectLocalLight
+        dst.lambertBrightness = (objectLocalLight && obj->lightHint != 2)
             ? sceneLambertDiffuse(normal, objLightDir, objLightIntensity, objDiffuseCoef)
             : 0;
 #endif
     }
 
+#if JET_PROFILE
+    jet_prof_cyc[JP_VERTS] += jet_prof_now() - jpv0;
+#endif
 #if SORT_TRIANGLES
-    // Sort the triangles by depth
+    // Sort the triangles by depth. Only intra-bucket order of the global
+    // painter's bucket sort depends on this (buckets are stable by insertion);
+    // Object::sortTriangles = false skips it for meshes whose triangles never
+    // need intra-bucket ordering (measured 2026-09-12 on an ESP32-S3: 0.7 ms
+    // per frame for a 65-object heightfield). Objects in the ignoreZBuffer
+    // overlay band rely on it for their own back-to-front order.
+    if (obj->sortTriangles)
     std::sort(meshSource->triangles.begin(), meshSource->triangles.end(), [&](const Object::Triangle& a, const Object::Triangle& b) {
         const auto& v1 = transformedVertices[a.v1];
         const auto& v2 = transformedVertices[a.v2];
@@ -1388,6 +1530,9 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
         // depthFogFar == farPlane in the current build, so this also
         // subsumes the depth-fog alpha=0 early-out that drawTriangle
         // would have done after a full setup.
+#if JET_PROFILE
+        struct JpEmitScope { uint32_t t0; ~JpEmitScope() { jet_prof_cyc[JP_EMIT] += jet_prof_now() - t0; ++jet_prof_cnt[JP_EMIT]; } } jpe{jet_prof_now()};
+#endif
         const int32_t avgZ = (a.position.z + b.position.z + c.position.z) / 3;
         if (avgZ > camera->farPlane || avgZ < camera->nearPlane) return;
 
@@ -1413,8 +1558,12 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
             case CullingMode::NO_CULLING: break;
         }
         if (shouldCull) return;
+#if JET_PROFILE
+        const uint32_t jpe1 = jet_prof_now(); jet_prof_cyc[JP_EMIT_CULL] += jpe1 - jpe.t0;
+#endif
 
-        RenderTri rt;
+        renderQueue.emplace_back();
+        RenderTri& rt = renderQueue.back();          // built in place: no 80-byte stack copy
         const bool reverse = cullingMode == CullingMode::NO_CULLING && shoelaceArea < 0;
         if (reverse) {
             rt.v1.assign(c); rt.v2.assign(b); rt.v3.assign(a);
@@ -1444,7 +1593,40 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
         rt.sourceObject        = obj;
         rt.sourceTriangleIndex = srcTriIdx;
 #endif
-        renderQueue.push_back(rt);
+#if JET_FLAT_KERNEL && LIGHTING && !Z_BUFFERING && !HALF_WIDTH_BUFFERS && !FIELD_BUFFERS && \
+    !DEBUG_OVERDRAW && !POSTFX_CELLSHADING && !Z_BRIGHTNESS && !TEXTURE_MAPPING && \
+    !SCREEN_DOOR_ALPHA && MAX_PICK_QUERIES == 0 && !PERSPECTIVE_CORRECT_TEXTURES
+        // Same gates as drawTriangleImpl's flat path, evaluated once per
+        // triangle per frame instead of once per band: opaque, no water/additive
+        // blend, no engine depth fog, and either emissive/UNLIT or FLAT with the
+        // object-local Lambert already in v1.
+        rt.flatOpaque = false;
+        if (mat && objAlpha == 255 && mat->alpha == 255 &&
+            mat->shadingMode != ShadingMode::WATER_REFLECT && mat->shadingMode != ShadingMode::ADDITIVE
+#if DEPTH_ALPHA_BLEND && FAST_Z
+            && avgZ <= depthFogNear
+#endif
+           ) {
+            const bool emissive = mat->emissive || mat->shadingMode == ShadingMode::UNLIT;
+            const bool flatShaded = (!directionalLight && !ambientLight) || mat->shadingMode == ShadingMode::FLAT;
+            if (emissive) {
+                rt.flatColor = jetWs565(mat->color);
+                rt.flatOpaque = true;
+            } else if (flatShaded && (rt.brightnessPrecomputed || !directionalLight)) {
+                // drawTriangleImpl: no lights at all -> full brightness; ambient only -> 0 (tint)
+                const uint16_t brightness = directionalLight ? rt.v1.lambertBrightness : (ambientLight ? 0 : 255);
+                const uint8_t ambR = ambientLight ? ambientLight->color.r : 0;
+                const uint8_t ambG = ambientLight ? ambientLight->color.g : 0;
+                const uint8_t ambB = ambientLight ? ambientLight->color.b : 0;
+                rt.flatColor = jetWs565(jetModulateRGB565(mat->color, brightness, ambR, ambG, ambB,
+                                                          (uint16_t)(255u + mat->specular)));
+                rt.flatOpaque = true;
+            }
+        }
+#endif
+#if JET_PROFILE
+        const uint32_t jpe2 = jet_prof_now(); jet_prof_cyc[JP_EMIT_BUILD] += jpe2 - jpe1; ++jet_prof_cnt[JP_EMIT_BUILD];
+#endif
         // Preserve the old stable 64-bucket ordering exactly, including
         // noWriteZBuffer taking precedence when both special flags are set.
         uint8_t bucket = 0;
@@ -1455,12 +1637,27 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
                 constexpr int K = SortBucketCount - 2;
                 const int32_t key = avgZ - static_cast<int32_t>(obj->zBias) * zBiasScale;
                 const int32_t range = std::max<int32_t>(camera->farPlane - camera->nearPlane, 1);
-                int b = static_cast<int>((static_cast<int64_t>(key - camera->nearPlane) * K) / range);
+                // Exact old bucket formula; the 32-bit hardware divide when the
+                // product fits (always, for world-scale keys), int64 otherwise.
+                // (A Q16 reciprocal moved keys across bucket edges: reviewer finding.)
+                const int32_t rel = key - camera->nearPlane;
+                int b = (rel > -(INT32_MAX / K) && rel < INT32_MAX / K)
+                      ? (rel * K) / range
+                      : static_cast<int>((static_cast<int64_t>(rel) * K) / range);
                 b = std::max(0, std::min(b, K - 1));
                 bucket = static_cast<uint8_t>(K - b);
             }
         }
         renderBuckets.push_back(bucket);
+        {
+            const int32_t ylo = std::min({a.position.y, b.position.y, c.position.y});
+            const int32_t yhi = std::max({a.position.y, b.position.y, c.position.y});
+            renderYSpan.push_back((int16_t)std::max<int32_t>(-32768, std::min<int32_t>(32767, ylo)));
+            renderYSpan.push_back((int16_t)std::max<int32_t>(-32768, std::min<int32_t>(32767, yhi)));
+        }
+#if JET_PROFILE
+        jet_prof_cyc[JP_EMIT_TAIL] += jet_prof_now() - jpe2;
+#endif
     };
 
     // Render triangles with backface culling and shading

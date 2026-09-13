@@ -124,6 +124,19 @@ public:
     /// @param framebuffer New caller-owned RGB565 buffer.
     void setFramebuffer(uint16_t *framebuffer);
 
+    /// @brief Pre-size the per-frame render queues for n triangles. Call once
+    ///        after construction so the vectors are allocated where you want
+    ///        them (e.g. before external-RAM fallback kicks in on an ESP32-S3).
+    void reserveQueues(size_t n);
+    /// @brief After prepareFrame(): split renderOrder into per-band index lists for
+    ///        bands of `bandRows` rows (screenHeight / bandRows + 1 lists, painter's
+    ///        order preserved). rasterizeBand(y0, y1) then walks only the list of the
+    ///        band that starts at y0 (when y0 % bandRows == 0 and y1 - y0 <= bandRows)
+    ///        instead of testing every queued triangle against the band.
+    void buildBandLists(int bandRows);
+    /// @brief Storage address of the render queue (placement diagnostics).
+    const void* queueStorage() const { return renderQueue.data(); }
+
     /// @brief Enable or disable per-frame framebuffer clearing.
     /// @param clear True to clear before rendering, false to preserve previous content.
     void setClearBuffer(bool clear) { clearRenderBuffer = clear; }
@@ -175,6 +188,10 @@ public:
 
 
     uint16_t* backgroundGradientColors = nullptr;   ///< Optional per-row background gradient (screenHeight entries) used during clear.
+    /// If > 0, the clear fills only rows [0, backgroundClearMaxRows): below the
+    /// horizon the ground plane rewrites every pixel each frame, so clearing
+    /// them is pure PSRAM bandwidth waste (used by the flight scene).
+    int backgroundClearMaxRows = 0;
 
     /// @name Distance-based level of detail (LOD)
     /// @brief Global LOD selection driven by camera-to-object distance.
@@ -232,6 +249,10 @@ private:
 #endif
         Material* material;
         int32_t avgZ;
+        // JET_FLAT_KERNEL: FLAT/UNLIT, alpha 255, colour fixed at emit time (RenderTri is 100 B on Xtensa)
+        // (already in wire order): rasterizeBand draws it without drawTriangle.
+        uint16_t flatColor = 0;
+        bool flatOpaque = false;
         // Pack the three booleans together so the UV index replaces
         // padding rather than growing the total payload of textured faces.
         bool ignoreZBuffer : 1;
@@ -258,11 +279,18 @@ private:
     // then overlay. Sorting never needs to fetch the full triangle payload.
     static constexpr int SortBucketCount = 66;
     std::vector<uint8_t> renderBuckets;
+    // Per-queued-triangle screen y extent (min, max) clamped to int16, captured
+    // at emit time so rasterizeBand() can reject out-of-band triangles without
+    // touching the (possibly external-RAM) RenderTri itself.
+    std::vector<int16_t> renderYSpan;
     // Painter's-sort output as indices into renderQueue, rebuilt by
     // prepareFrame() each frame. Sorting (scattering) 4-byte indices
     // instead of whole RenderTri structs avoids a full second copy of the
     // queue per frame; rasterizeBand() walks this to draw in depth order.
     std::vector<int32_t> renderOrder;
+    static constexpr int MaxBandLists = 8;
+    std::vector<int32_t> bandOrder[MaxBandLists];   // buildBandLists() output
+    int bandListRows = 0;                           // rows per band the lists were built for (0 = none)
 
     Camera* camera;
     DirectionalLight* directionalLight;

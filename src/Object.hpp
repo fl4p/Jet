@@ -101,6 +101,17 @@ public:
     /// 0 disables.
     int8_t zBias = 0;
 
+    /// @brief Per-frame depth sort of this object's own triangles (SORT_TRIANGLES builds).
+    /// Only the order inside one painter's bucket depends on it; set false for large
+    /// static meshes to save the sort (an ESP32-S3 heightfield measured 0.7 ms/frame).
+    bool sortTriangles = true;
+
+    /// @brief Lighting precompute hint for Scene::renderObject (LIGHTING builds).
+    /// 0 = scan the materials every frame (default), 1 = all materials are known
+    /// non-specular (object-local Lambert per vertex, no scan), 2 = all materials
+    /// are UNLIT/emissive: no scan, no per-vertex Lambert at all.
+    uint8_t lightHint = 0;
+
     bool transformScale = false;    ///< When true, scale is included in the world transform; otherwise scale is baked-in.
     bool enabled = true;            ///< When false, the object is skipped entirely.
 
@@ -222,6 +233,14 @@ public:
     /// @brief Add a delta rotation (degrees).
     /// @param rot Delta rotation vector.
     void rotate(const Vector3& rot);
+
+    /// Sub-degree rotation (0.1° LUT resolution when FLOAT_CAMERA_ANGLES).
+    /// The float triple wins over `rotation` while rotationFloat is set;
+    /// the int fields stay in sync (truncated) for readers like cull caches.
+    float rotFx = 0.0f, rotFy = 0.0f, rotFz = 0.0f;
+    bool rotationFloat = false;
+    void rotateF(float rx, float ry, float rz);
+    void setRotationF(float rx, float ry, float rz);
 
     /// @brief Translate the object in world space.
     /// @param dx Delta X.

@@ -5,7 +5,17 @@
 #include "FastMath.hpp"
 #include "TriangleSpans.hpp"
 #include "BlendSpans.hpp"
+#include "WireSwap565.hpp"
 #include <type_traits>
+#if JET_PROFILE
+#include "JetProf.hpp"
+uint32_t jet_prof_cyc[JP_N];
+uint32_t jet_prof_cnt[JP_N];
+#endif
+
+#if JET_WIRE_SWAP && (TEXTURE_MAPPING || Z_BUFFERING || SCREEN_DOOR_ALPHA || HALF_WIDTH_BUFFERS || FIELD_BUFFERS)
+#error "JET_WIRE_SWAP covers only the flat painter's clear/span/fog paths"
+#endif
 
 #if defined(CHECKERBOARD_MODE) && CHECKERBOARD_MODE && defined(FIELD_BUFFERS) && FIELD_BUFFERS
 #error "CHECKERBOARD_MODE and FIELD_BUFFERS (interlaced) cannot both be enabled. Each would render only one quarter of pixels per frame and interact destructively. Pick one."
@@ -80,6 +90,7 @@ static inline uint16_t addBlendRGB565(uint16_t dst, uint16_t src, uint8_t alpha)
 static inline void fillRGB565Span(uint16_t* framebuffer, int32_t bufferIndex, int32_t count, uint16_t color)
 {
     if (count <= 0) return;
+    color = jetWs565(color);  // single swap point covers every fill caller
 
     int32_t idx = bufferIndex;
     int32_t remaining = count;
@@ -265,44 +276,6 @@ static inline uint16_t jetShadeBrightness(const Vector3& N, const Vector3& L,
 //
 // Inputs are RGB565 base, 16-bit `brightness` (post-clamp by caller), 8-bit
 // per-channel ambient. Output is RGB565.
-static inline uint16_t jetModulateRGB565(uint16_t color,
-                                         uint16_t brightness,
-                                         uint8_t ambR, uint8_t ambG, uint8_t ambB,
-                                         uint16_t maxBrightness)
-{
-    const uint32_t base_r = (color >> 11) & 0x1F;
-    const uint32_t base_g = (color >>  5) & 0x3F;
-    const uint32_t base_b =  color        & 0x1F;
-
-    uint32_t tR = (uint32_t)brightness + ambR;
-    uint32_t tG = (uint32_t)brightness + ambG;
-    uint32_t tB = (uint32_t)brightness + ambB;
-    if (tR > maxBrightness) tR = maxBrightness;
-    if (tG > maxBrightness) tG = maxBrightness;
-    if (tB > maxBrightness) tB = maxBrightness;
-
-    auto channel5 = [](uint32_t base5, uint32_t t) -> uint32_t {
-        if (t > 255) {
-            const uint32_t blow = t - 255;
-            return base5 + ((31u - base5) * blow) / 256u;
-        }
-        const uint32_t v = base5 * t;
-        return (v + 128u + (v >> 8)) >> 8;
-    };
-    auto channel6 = [](uint32_t base6, uint32_t t) -> uint32_t {
-        if (t > 255) {
-            const uint32_t blow = t - 255;
-            return base6 + ((63u - base6) * blow) / 256u;
-        }
-        const uint32_t v = base6 * t;
-        return (v + 128u + (v >> 8)) >> 8;
-    };
-
-    const uint32_t r = channel5(base_r, tR);
-    const uint32_t g = channel6(base_g, tG);
-    const uint32_t b = channel5(base_b, tB);
-    return (uint16_t)((r << 11) | (g << 5) | b);
-}
 
 namespace Renderer
 {
@@ -372,6 +345,122 @@ namespace Renderer
             renderEvenLines,ignoreZBuffer,noWriteZBuffer,zBias,objAlpha,brightnessPrecomputed,avgZHint);
     }
 
+
+#if JET_FLAT_KERNEL
+namespace {
+// Exact rational edge stepper (same arithmetic as Detail::ScanEdge, inc = 1):
+// x = floor(exact intersection), rem/div its fraction.
+struct FlatEdge { int32_t x, step; uint32_t rem, srem, div; };
+
+static inline __attribute__((always_inline))
+void flatEdgeReset(FlatEdge& e, int32_t ax, int32_t ay, int32_t bx, int32_t by, int32_t y)
+{
+    const int32_t dx = bx - ax, dy = by - ay;          // dy > 0 by construction
+    e.div = (uint32_t)dy;
+    int32_t unitStep = dx / dy;
+    int32_t unitRem = dx - unitStep * dy;
+    if (unitRem < 0) { --unitStep; unitRem += dy; }
+    e.step = unitStep;
+    e.srem = (uint32_t)unitRem;
+    const int32_t offset = y - ay;
+    if (offset == 0) { e.x = ax; e.rem = 0; }
+    else if (offset == 1) { e.x = ax + unitStep; e.rem = (uint32_t)unitRem; }
+    else {
+        const int64_t n = (int64_t)dx * offset;
+        int32_t q = (n >= INT32_MIN && n <= INT32_MAX) ? (int32_t)n / dy : (int32_t)(n / dy);
+        int32_t r = (int32_t)(n - (int64_t)q * dy);
+        if (r < 0) { --q; r += dy; }
+        e.x = ax + q;
+        e.rem = (uint32_t)r;
+    }
+}
+} // namespace
+
+// Opaque constant-colour triangle: rows [max(firstRow, top) .. maxY] of the
+// triangle (x1,y1),(x2,y2),(x3,y3), each row one fill clamped to [minX, maxX].
+// Pixel coverage is identical to the general path (same exact stepper, same
+// inclusive left/right rule, same clamps). Returns the number of rows walked,
+// or -1 when the general path must draw it (huge coordinates, degenerate,
+// back-facing, or entirely above the band). Kept out of drawTriangleImpl's
+// frame on purpose: in there the compiler spilled every stepper field to the
+// stack each row (measured 93 cycles per 14-pixel row on an ESP32-S3).
+static int PERF_CRITICAL __attribute__((noinline))
+jetFlatOpaqueKernel(uint16_t* fb, int32_t stride,
+                    int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t x3, int32_t y3,
+                    int32_t minX, int32_t maxX, int32_t firstRow, int32_t maxY, uint16_t wcol)
+{
+    constexpr int32_t limit = 1 << 20;
+    if (x1 < -limit || x1 > limit || y1 < -limit || y1 > limit ||
+        x2 < -limit || x2 > limit || y2 < -limit || y2 > limit ||
+        x3 < -limit || x3 > limit || y3 < -limit || y3 > limit) return -1;
+    const int64_t area = (int64_t)(x2 - x1) * (y3 - y1) - (int64_t)(y2 - y1) * (x3 - x1);
+    if (area <= 0) return -1;
+    int32_t ax = x1, ay = y1, bx = x2, by = y2, cx = x3, cy = y3;
+    if (ay > by) { std::swap(ax, bx); std::swap(ay, by); }
+    if (by > cy) { std::swap(bx, cx); std::swap(by, cy); }
+    if (ay > by) { std::swap(ax, bx); std::swap(ay, by); }
+    int32_t y = firstRow;
+    if (y < ay) y = ay;
+    if (y > cy || y > maxY) return -1;
+    const bool shortLeft = (int64_t)(bx - ax) * (cy - ay) < (int64_t)(cx - ax) * (by - ay);
+    // left/right are VALUES (not references into a pair) so the stepper state
+    // stays in registers across the row loop.
+    FlatEdge longE, shortE;
+    int32_t switchY = INT32_MAX;
+    flatEdgeReset(longE, ax, ay, cx, cy, y);
+    if (y < by || by == cy) {
+        flatEdgeReset(shortE, ax, ay, bx, by, y);
+        if (by < cy) switchY = by;
+    } else {
+        flatEdgeReset(shortE, bx, by, cx, cy, y);
+    }
+    FlatEdge left  = shortLeft ? shortE : longE;
+    FlatEdge right = shortLeft ? longE : shortE;
+    const uint32_t wcol32 = ((uint32_t)wcol << 16) | wcol;
+    uint16_t* row = fb + (int32_t)y * stride;
+    const int32_t rows = maxY - y + 1;
+    for (; y <= maxY; ++y, row += stride)
+    {
+        if (y >= switchY) {
+            FlatEdge e; flatEdgeReset(e, bx, by, cx, cy, y);
+            if (shortLeft) left = e; else right = e;
+            switchY = INT32_MAX;
+        }
+        int32_t l = left.x + (left.rem != 0);
+        int32_t r = right.x;
+        if (l < minX) l = minX;
+        if (r > maxX) r = maxX;
+        if (l <= r)
+        {
+            uint16_t* d = row + l;
+            int32_t n = r - l + 1;
+            if ((uintptr_t)d & 2) { *d++ = wcol; --n; }
+            uint32_t* d32 = reinterpret_cast<uint32_t*>(d);
+            for (int32_t k = n >> 1; k > 0; --k) *d32++ = wcol32;
+            if (n & 1) *reinterpret_cast<uint16_t*>(d32) = wcol;
+        }
+        {   // advance both edges (exact carry)
+            uint32_t sum = left.rem + left.srem;
+            bool carry = sum >= left.div;
+            left.x += left.step + carry;
+            left.rem = sum - (carry ? left.div : 0);
+            sum = right.rem + right.srem;
+            carry = sum >= right.div;
+            right.x += right.step + carry;
+            right.rem = sum - (carry ? right.div : 0);
+        }
+    }
+    return rows;
+}
+    // Public entry for Scene::rasterizeBand's direct dispatch (flat-opaque
+    // triangles whose colour was fixed at emit time). Clamps are the caller's.
+    int PERF_CRITICAL Rasterizer::drawFlatOpaque(int32_t x1, int32_t y1, int32_t x2, int32_t y2, int32_t x3, int32_t y3,
+                                                 int32_t minX, int32_t maxX, int32_t firstRow, int32_t maxY, uint16_t wcol)
+    {
+        return jetFlatOpaqueKernel(framebuffer, screenWidth, x1, y1, x2, y2, x3, y3, minX, maxX, firstRow, maxY, wcol);
+    }
+#endif // JET_FLAT_KERNEL
+
     // Separate instantiations let the compiler retain the compact flat-fill
     // kernel in a texture-enabled build, without UV/general-loop register
     // pressure spilling into the overwhelmingly common untextured path.
@@ -379,6 +468,8 @@ namespace Renderer
 #if defined(ESP_PLATFORM)
     __attribute__((always_inline))
 #endif
+
+
     inline bool Rasterizer::drawTriangleImpl(
         const RenderVertex &v1,
         const RenderVertex &v2,
@@ -394,6 +485,9 @@ namespace Renderer
         bool brightnessPrecomputed,
         int32_t avgZHint)
     {
+#if JET_PROFILE
+        const uint32_t jp0 = jet_prof_now();
+#endif
         // Fold per-object fade alpha into the material alpha up front so
         // every downstream alpha decision (early-out, depth fog, stipple
         // under SCREEN_DOOR_ALPHA, traditional blend without it) sees the
@@ -654,7 +748,10 @@ namespace Renderer
         // Precompute FPU reciprocal once per triangle. Replaces two int64
         // __divdi3 calls (per-triangle Gouraud step + per-row brightness
         // init) with float multiplies — ~70 cy → ~5 cy each on Xtensa LX7.
-        const float invDenom64f = 1.0f / (float)denom64;
+        // Only the Gouraud setup/rows use it: the int64->float and the software
+        // float divide (~150 cycles on an LX7) are skipped for FLAT/UNLIT.
+        const float invDenom64f = (directionalLight && material->shadingMode == ShadingMode::GOURAUD)
+                                ? 1.0f / (float)denom64 : 0.0f;
 #endif
 
 #if TEXTURE_MAPPING && !PERSPECTIVE_CORRECT_TEXTURES
@@ -805,6 +902,38 @@ namespace Renderer
 #endif
 
         const bool plainOpaqueReplace = (alpha == 255 && !isWaterReflect && !isAdditive);
+
+#if JET_FLAT_KERNEL && LIGHTING && !Z_BUFFERING && !HALF_WIDTH_BUFFERS && !FIELD_BUFFERS && \
+    !DEBUG_OVERDRAW && !POSTFX_CELLSHADING && !Z_BRIGHTNESS && !TEXTURE_MAPPING && \
+    !SCREEN_DOOR_ALPHA && MAX_PICK_QUERIES == 0 && !PERSPECTIVE_CORRECT_TEXTURES
+        // Opaque constant-colour kernel (opt-in, -DJET_FLAT_KERNEL=1). A
+        // FLAT/UNLIT triangle with alpha 255 needs no per-pixel state at
+        // all: the exact span stepper gives [left, right] per row and the
+        // row is one fill. Skips the int64 edge-function accumulators, the
+        // Gouraud/water/wireframe/pick row checks and the float reciprocal
+        // below. Pixel output is identical to the general path (same
+        // TriangleSpans, same clamps, same fill helper); triangles the
+        // stepper cannot take (huge coordinates) fall through unchanged.
+        if (plainOpaqueReplace && (emissive || flatColorPrecomputed) &&
+            !wireframeMode && !interlacedMode && !checkerboardMode)
+        {
+#if JET_PROFILE
+            const uint32_t jpk = jet_prof_now();
+#endif
+            const int rowsDone = jetFlatOpaqueKernel(framebuffer, screenWidth,
+                                     v1.position.x, v1.position.y, v2.position.x, v2.position.y,
+                                     v3.position.x, v3.position.y, minX, maxX, minY, maxY, jetWs565(color));
+            if (rowsDone >= 0)
+            {
+#if JET_PROFILE
+                jet_prof_cyc[JP_TRI_SETUP] += jpk - jp0; ++jet_prof_cnt[JP_TRI_SETUP];
+                jet_prof_cnt[JP_TRI_ROWS] += (uint32_t)rowsDone;
+                jet_prof_cyc[JP_TRI_ROWS] += jet_prof_now() - jpk;
+#endif
+                return true;
+            }
+        }
+#endif
 
 #if PERSPECTIVE_CORRECT_TEXTURES
         int32_t oneOverZ1 = (FIXED_POINT_SCALE * FIXED_POINT_SCALE) / v1.position.z;
@@ -1346,7 +1475,7 @@ namespace Renderer
                             count, color, alpha, false);
                     } else {
                         for (int i = 0; i < count; ++i)
-                            framebuffer[bufferIndex + i] = blendRGB565(framebuffer[bufferIndex + i], color, alpha);
+                            framebuffer[bufferIndex + i] = jetWs565(blendRGB565(jetWs565(framebuffer[bufferIndex + i]), color, alpha));
                     }
                 }
     #endif // SCREEN_DOOR_ALPHA
@@ -1448,6 +1577,23 @@ namespace Renderer
                 int32_t bufferIndex = (y >> 1) * screenWidth + xStart;
     #else
                 int32_t bufferIndex = y * screenWidth + xStart;
+    #endif
+    #if LIGHTING && !HALF_WIDTH_BUFFERS && !Z_BUFFERING && !DEBUG_OVERDRAW && !POSTFX_CELLSHADING && !Z_BRIGHTNESS && !TEXTURE_MAPPING && MAX_PICK_QUERIES == 0
+                // Constant-color fast span: FLAT triangles (color hoisted at
+                // setup) and UNLIT/emissive ones write one final color with no
+                // per-pixel state. The scanline walker already bounded x, so
+                // the general loop's per-pixel edge tests, stipple lookups and
+                // narrow stores are pure overhead here — fill the span wide.
+                // alpha must be exactly 255: with DEPTH_ALPHA_BLEND (no
+                // stipple) a 241-254 span has to BLEND, not replace. Depth fog
+                // (FAST_Z) folds into alpha per-triangle, so fogged triangles
+                // correctly fall through to the blend loop.
+                if ((emissive || flatColorPrecomputed) && alpha == 255 &&
+                    !isWaterReflect && !isAdditive)
+                {
+                    fillRGB565Span(framebuffer, bufferIndex, xEnd - xStart + 1, color);
+                }
+                else
     #endif
             for (int x = xStart; x <= xEnd;
                  x++, ew0 += dw0_dx_step, ew1 += dw1_dx_step, ew2 += dw2_dx_step, bufferIndex++ JET_LIT_STEP JET_UV_STEP)
@@ -1873,9 +2019,9 @@ namespace Renderer
                 // per-pixel depth-fog fade. Skip the blend math when the
                 // material is fully opaque — common case.
                 if (pixAlpha == 255) {
-                    framebuffer[bufferIndex] = color;
+                    framebuffer[bufferIndex] = jetWs565(color);
                 } else {
-                    framebuffer[bufferIndex] = blendRGB565(framebuffer[bufferIndex], color, pixAlpha);
+                    framebuffer[bufferIndex] = jetWs565(blendRGB565(jetWs565(framebuffer[bufferIndex]), color, pixAlpha));
                 }
     #endif
     #endif
@@ -1900,8 +2046,16 @@ namespace Renderer
     #undef JET_UV_STEP
             }
         };
+#if JET_PROFILE
+        const uint32_t jp1 = jet_prof_now();
+        jet_prof_cyc[JP_TRI_SETUP] += jp1 - jp0; ++jet_prof_cnt[JP_TRI_SETUP];
+        jet_prof_cnt[JP_TRI_ROWS] += (uint32_t)((maxY - yStart) / inc + 1);
+#endif
         if (spans.valid) rasterRows(std::true_type{});
         else rasterRows(std::false_type{});
+#if JET_PROFILE
+        jet_prof_cyc[JP_TRI_ROWS] += jet_prof_now() - jp1;
+#endif
 
         return true;
     }
