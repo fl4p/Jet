@@ -13,6 +13,22 @@
 #define PERF_CRITICAL 
 #endif
 
+// The textured rasteriser is PERF_CRITICAL like the flat one, but which of the two runs is a
+// RUNTIME decision (material->diffuseMap != nullptr), so the linker cannot drop it from a scene
+// that never textures anything -- it just sits in IRAM. On the S3 that is not a spare resource:
+// IRAM-resident code and static data share one D/IRAM region with the framebuffer, and
+// drawTexturedTriangle is 11,626 bytes of it. -DJET_TEXTURED_IRAM=0 leaves the function fully
+// callable in flash, which costs a scene with textures some fetch stalls and costs a scene
+// without them nothing at all. Default 1: no existing build changes.
+#ifndef JET_TEXTURED_IRAM
+#define JET_TEXTURED_IRAM 1
+#endif
+#if JET_TEXTURED_IRAM
+#define PERF_CRITICAL_TEXTURED PERF_CRITICAL
+#else
+#define PERF_CRITICAL_TEXTURED
+#endif
+
 // Optionally define USE_ESP_DSP before including this header to enable DSP-optimized dot product
 //#define USE_ESP_DSP 1
 

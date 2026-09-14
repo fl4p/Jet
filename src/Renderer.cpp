@@ -2142,7 +2142,7 @@ jetFlatOpaqueKernel(uint16_t* fb, int32_t stride,
         return drawTriangleImpl<false>(v1,v2,v3,material,directionalLight,ambientLight,
             renderEvenLines,ignoreZBuffer,noWriteZBuffer,zBias,objAlpha,brightnessPrecomputed,avgZHint);
     }
-    bool PERF_CRITICAL Rasterizer::drawTexturedTriangle(
+    bool PERF_CRITICAL_TEXTURED Rasterizer::drawTexturedTriangle(
         const RenderVertex& v1,const RenderVertex& v2,const RenderVertex& v3,
         Material* material,DirectionalLight* directionalLight,AmbientLight* ambientLight,
         bool renderEvenLines,bool ignoreZBuffer,bool noWriteZBuffer,int zBias,
