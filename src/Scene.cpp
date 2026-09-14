@@ -260,19 +260,25 @@ Scene::~Scene() {
     }
 }
 
-void Scene::reserveQueues(size_t n) {
+void Scene::reserveTransformScratch(size_t verts) {
+    lanes[1].transformedVertices.reserve(verts);
+    lanes[0].transformedVertices.reserve(verts);
+}
+
+void Scene::reserveQueues(size_t n, int bandLists) {
     queueCap = (uint32_t)n;
     renderQueue.resize(n);        // materialised once: the lanes write by index, nothing ever reallocates
-    for (auto& v : bandOrder) v.reserve(n / 2);
+    if (bandLists < 0) bandLists = 0;
+    if (bandLists > MaxBandLists) bandLists = MaxBandLists;
+    for (int b = 0; b < bandLists; ++b) bandOrder[b].reserve(n / 2);
     renderBuckets.resize(n);
     renderYSpan.resize(2 * n);
     renderOrder.reserve(n);
 #if TEXTURE_MAPPING
     textureQueue.reserve(n);
 #endif
-    // lane 1 of a split prepareFrame emits about half the frame
-    lanes[1].transformedVertices.reserve(256);
-    lanes[0].transformedVertices.reserve(256);
+    // the transform scratch, unless the caller placed it already (reserveTransformScratch)
+    reserveTransformScratch(256);
 }
 
 void Scene::buildBandLists(int bandRows) {

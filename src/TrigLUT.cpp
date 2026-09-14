@@ -2,16 +2,26 @@
 #include "FastMath.hpp"
 #include <cmath>
 #include <limits>
+// JET_TRIG_TABLE_ATTR: placement attribute for the lookup tables (~31 KB of .bss). Empty by default; an ESP32-S3
+// build with CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY passes -DJET_TRIG_TABLE_ATTR=EXT_RAM_BSS_ATTR to keep them out of
+// the 341 KB internal DRAM segment (esp32-perf, 2026-09-14: BLE + the scene overflowed it). They are filled lazily and read a
+// few hundred times a frame, so a PSRAM line per lookup is in the noise.
+#ifdef ESP_PLATFORM
+#include "esp_attr.h"
+#endif
+#ifndef JET_TRIG_TABLE_ATTR
+#define JET_TRIG_TABLE_ATTR
+#endif
 
 namespace Renderer {
 
-int32_t sin_table[ANGLE_MAX];
-int32_t tan_table[ANGLE_MAX];
+JET_TRIG_TABLE_ATTR int32_t sin_table[ANGLE_MAX];
+JET_TRIG_TABLE_ATTR int32_t tan_table[ANGLE_MAX];
 
 #if FLOAT_CAMERA_ANGLES
-float float_sin_table[FLOAT_SIN_ANGLE_MAX];
+JET_TRIG_TABLE_ATTR float float_sin_table[FLOAT_SIN_ANGLE_MAX];
 #if FLOAT_TAN_CACHE_SCALE > 1
-float float_tan_table[FLOAT_TAN_ANGLE_MAX];
+JET_TRIG_TABLE_ATTR float float_tan_table[FLOAT_TAN_ANGLE_MAX];
 #endif
 #endif
 

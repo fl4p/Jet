@@ -168,10 +168,18 @@ public:
     /// @param framebuffer New caller-owned RGB565 buffer.
     void setFramebuffer(uint16_t *framebuffer);
 
+    static constexpr int MaxBandLists = 8;   // per-band painter's lists buildBandLists() can produce
     /// @brief Pre-size the per-frame render queues for n triangles. Call once
     ///        after construction so the vectors are allocated where you want
     ///        them (e.g. before external-RAM fallback kicks in on an ESP32-S3).
-    void reserveQueues(size_t n);
+    ///        `bandLists` bounds how many per-band painter's lists are pre-sized
+    ///        (buildBandLists' count; the rest stay empty and cost nothing).
+    void reserveQueues(size_t n, int bandLists = MaxBandLists);
+    /// @brief Pre-size both lanes' transform scratch (`verts` vertices each). Separate
+    ///        from reserveQueues so a caller can place the hot scratch and the queue in
+    ///        different memories (the ESP32-S3 keeps the scratch internal while the
+    ///        queue is allowed into PSRAM); reserveQueues reserves 256 if nothing has.
+    void reserveTransformScratch(size_t verts);
     /// @brief After prepareFrame(): split renderOrder into per-band index lists for
     ///        bands of `bandRows` rows (screenHeight / bandRows + 1 lists, painter's
     ///        order preserved). rasterizeBand(y0, y1) then walks only the list of the
@@ -447,7 +455,6 @@ private:
     // instead of whole RenderTri structs avoids a full second copy of the
     // queue per frame; rasterizeBand() walks this to draw in depth order.
     std::vector<int32_t> renderOrder;
-    static constexpr int MaxBandLists = 8;
     std::vector<int32_t> bandOrder[MaxBandLists];   // buildBandLists() output
     int bandListRows = 0;                           // rows per band the lists were built for (0 = none)
 
