@@ -51,6 +51,24 @@
 #define PERF_CRITICAL_SCENE
 #endif
 
+// Scene::reserveQueues makes FIVE std::vector allocations (render queue, buckets, y spans, painter's
+// order, band lists). Through plain malloc their placement is the allocator's choice, and on an
+// ESP32-S3 with PSRAM that choice ignores the internal-first threshold: measured 2026-09-15
+// (esp32-perf, open-ble-iram-general), the caller raised it with heap_caps_malloc_extmem_enable(128 KB)
+// immediately before the reserve and the queue still landed in PSRAM at 0x3c1ef2a4 -- while a probe at
+// that same point got all five sizes with an explicit MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT, first try.
+// A render queue in PSRAM costs that project 6-9 fps mesh-bound (~1 fps column-bound).
+//
+// JET_QUEUE_ARENA=1 replaces the five with ONE block asked for by capability and sliced into aligned
+// sub-spans (src/QueueArena.hpp). If the block cannot be had it says so, with the size, and falls back
+// to the per-vector path: a silent PSRAM landing becomes a visible outcome.
+//
+// Default 0: this changes where a queue lives and how an overflow is reported, and a project that is
+// not placement-bound should not have that decided for it. No existing build changes.
+#ifndef JET_QUEUE_ARENA
+#define JET_QUEUE_ARENA 0
+#endif
+
 // Optionally define USE_ESP_DSP before including this header to enable DSP-optimized dot product
 //#define USE_ESP_DSP 1
 

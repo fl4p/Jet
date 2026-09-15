@@ -251,6 +251,13 @@ Scene::Scene(uint16_t* framebuffer, uint16_t* zBuffer, int screenWidth, int scre
     postFX = new PostFX(screenWidth, screenHeight);
 }
 Scene::~Scene() {
+#if JET_QUEUE_ARENA
+    // Drop the spans BEFORE the block they point into. Each span frees only storage it owns
+    // (a spill), so this is the only place the arena itself is released.
+    renderQueue.release(); renderBuckets.release(); renderYSpan.release(); renderOrder.release();
+    for (int b = 0; b < MaxBandLists; ++b) bandOrder[b].release();
+    jetArenaRelease(queueArena, alignof(RenderTri));
+#endif
     if (renderer) {
         delete renderer;
         renderer = nullptr;
@@ -268,19 +275,129 @@ void Scene::reserveTransformScratch(size_t verts) {
 
 void Scene::reserveQueues(size_t n, int bandLists) {
     queueCap = (uint32_t)n;
-    renderQueue.resize(n);        // materialised once: the lanes write by index, nothing ever reallocates
     if (bandLists < 0) bandLists = 0;
     if (bandLists > MaxBandLists) bandLists = MaxBandLists;
-    for (int b = 0; b < bandLists; ++b) bandOrder[b].reserve(n / 2);
-    renderBuckets.resize(n);
-    renderYSpan.resize(2 * n);
-    renderOrder.reserve(n);
+    queueBandLists = bandLists;
+    sizeQueues(n, bandLists);
 #if TEXTURE_MAPPING
     textureQueue.reserve(n);
 #endif
     // the transform scratch, unless the caller placed it already (reserveTransformScratch)
     reserveTransformScratch(256);
 }
+
+// The five queues, sized for n triangles. Under JET_QUEUE_ARENA they come out of one block asked
+// for by capability; otherwise this is verbatim what reserveQueues always did, in the same order.
+void Scene::sizeQueues(size_t n, int bandLists) {
+#if JET_QUEUE_ARENA
+    if (allocQueueArena(n, bandLists)) {
+        // The spans already point at their slices with the right capacity; resize() only
+        // value-initialises the elements, exactly as std::vector::resize did here.
+        renderQueue.resize(n);    // materialised once: the lanes write by index, nothing ever reallocates
+        // (the band slices are already n entries wide -- see allocQueueArena; no reserve needed)
+        renderBuckets.resize(n);
+        renderYSpan.resize(2 * n);
+        renderOrder.reserve(n);
+        return;
+    }
+    // allocQueueArena has already said what it could not get. Fall back to one block per queue --
+    // today's behaviour, placement back in the allocator's hands, but now on the record. The band
+    // lists keep their n/2 reserve here ON PURPOSE: this path is the old behaviour, and an overflow
+    // of it is the old silent realloc, which ArenaVec now at least reports.
+    renderQueue.reserveOwned(n);
+    for (int b = 0; b < bandLists; ++b) bandOrder[b].reserveOwned(n / 2);
+    renderBuckets.reserveOwned(n);
+    renderYSpan.reserveOwned(2 * n);
+    renderOrder.reserveOwned(n);
+#endif
+    renderQueue.resize(n);        // materialised once: the lanes write by index, nothing ever reallocates
+    for (int b = 0; b < bandLists; ++b) bandOrder[b].reserve(n / 2);
+    renderBuckets.resize(n);
+    renderYSpan.resize(2 * n);
+    renderOrder.reserve(n);
+}
+
+#if JET_QUEUE_ARENA
+size_t      Scene::queueArenaSize() const    { return queueArena.bytes; }
+size_t      Scene::queueArenaPadding() const { return queueArenaPad + queueArena.slack; }
+const void* Scene::queueArenaBase() const    { return queueArena.base; }
+uint32_t    Scene::queueArenaSpills() const {
+    uint32_t s = renderQueue.spills() + renderBuckets.spills() + renderYSpan.spills() + renderOrder.spills();
+    for (int b = 0; b < MaxBandLists; ++b) s += bandOrder[b].spills();
+    return s;
+}
+
+bool Scene::allocQueueArena(size_t n, int bandLists) {
+    if (n == 0) return false;
+    if (bandLists < 0) bandLists = 0;
+    if (bandLists > MaxBandLists) bandLists = MaxBandLists;
+
+    // Lay the sub-spans out widest-alignment-first and pad explicitly at every step. The sizes are
+    // NOT assumed to pack: sizeof(RenderTri) is a different number under JET_QUEUE_FLAT_ONLY, under
+    // TEXTURE_MAPPING, under MAX_PICK_QUERIES and on a 64-bit host, and n is a caller's number.
+    size_t off = 0, pad = 0;
+    auto place = [&off, &pad](size_t align, size_t bytes) -> size_t {
+        const size_t mis = off % align;
+        if (mis) { const size_t add = align - mis; off += add; pad += add; }
+        const size_t at = off;
+        off += bytes;
+        return at;
+    };
+    // Band lists get n entries, not the n/2 the vector version reserved. buildBandLists pushes each
+    // painter's-order index into every band it spans, so ONE band can hold every queued triangle --
+    // n is the tight bound and n/2 is a guess. It is not a conservative guess: measured 2026-09-15,
+    // the esp32-perf A1 arena scene at cap 800 overflowed a 400-entry band list, and with a vector
+    // that overflow is a silent mid-run realloc placed wherever malloc likes (on the S3, PSRAM --
+    // and a band list is read by the rasteriser once per band per frame). Costing bandLists * n/2 * 4
+    // extra bytes up front buys a slice that can never overflow. A caller that cannot afford it
+    // should pass a smaller bandLists, which still costs nothing for the bands it does not name.
+    const size_t offQueue = place(alignof(RenderTri), n * sizeof(RenderTri));
+    const size_t offOrder = place(alignof(int32_t),   n * sizeof(int32_t));
+    size_t offBand[MaxBandLists] = {};
+    for (int b = 0; b < bandLists; ++b) offBand[b] = place(alignof(int32_t), n * sizeof(int32_t));
+    const size_t offYSpan   = place(alignof(int16_t), 2 * n * sizeof(int16_t));
+    const size_t offBuckets = place(alignof(uint8_t), n * sizeof(uint8_t));
+    const size_t total = off;
+
+    JetArenaBlock blk;
+    if (!jetArenaAcquire(blk, total, alignof(RenderTri))) {
+        // Requirement: never a silent fallback. Name the size, so the reader can compare it with
+        // whatever largest-free-block number the caller printed a line earlier.
+        std::fprintf(stderr,
+                     "[jet] JET_QUEUE_ARENA: could not place %zu B (%zu triangles x %zu B + %d band "
+                     "lists + %zu B padding); falling back to five separate allocations, placement "
+                     "is the allocator's choice again\n",
+                     total, n, sizeof(RenderTri), bandLists, pad);
+        std::fflush(stderr);
+        return false;
+    }
+
+    // Re-point every span, carrying its contents over (the prefix a resize() would have kept).
+    // The old block is still alive throughout, and is released only once all five have moved.
+    JetArenaBlock old = queueArena;
+    unsigned char* const base = blk.base;
+    renderQueue.setName("renderQueue");   renderQueue.adoptCopying((RenderTri*)(base + offQueue), n);
+    renderOrder.setName("renderOrder");   renderOrder.adoptCopying((int32_t*)(base + offOrder), n);
+    for (int b = 0; b < bandLists; ++b) {
+        bandOrder[b].setName("bandOrder");
+        bandOrder[b].adoptCopying((int32_t*)(base + offBand[b]), n);
+    }
+    // Band lists the caller did not ask for stay empty and cost nothing, as they always did.
+    for (int b = bandLists; b < MaxBandLists; ++b) { bandOrder[b].setName("bandOrder"); bandOrder[b].release(); }
+    renderYSpan.setName("renderYSpan");   renderYSpan.adoptCopying((int16_t*)(base + offYSpan), 2 * n);
+    renderBuckets.setName("renderBuckets"); renderBuckets.adoptCopying((uint8_t*)(base + offBuckets), n);
+
+    jetArenaRelease(old, alignof(RenderTri));
+    queueArena   = blk;
+    queueArenaPad = pad;
+    return true;
+}
+#else
+size_t      Scene::queueArenaSize() const    { return 0; }
+size_t      Scene::queueArenaPadding() const { return 0; }
+const void* Scene::queueArenaBase() const    { return nullptr; }
+uint32_t    Scene::queueArenaSpills() const  { return 0; }
+#endif
 
 void Scene::buildBandLists(int bandRows) {
     bandListRows = 0;
@@ -928,8 +1045,14 @@ void PERF_CRITICAL_SCENE Scene::prepareFrame() {
             if (attempt == 7) { ++prepareTruncations; break; }   // give up rather than grow without bound; the caller can see it
             ++queueGrowths;
             queueCap = queueCap + queueCap / 2 + 16;   // the +16 keeps caps 0 and 1 from being fixed points
+#if JET_QUEUE_ARENA
+            // A growth is exactly the moment the old code handed placement back to malloc. Re-cut
+            // the whole arena at the new cap instead; sizeQueues falls back loudly if it cannot.
+            sizeQueues(queueCap, queueBandLists);
+#else
             renderQueue.resize(queueCap); renderBuckets.resize(queueCap); renderYSpan.resize(2 * queueCap);
             renderOrder.reserve(queueCap);
+#endif
             cap = queueCap;
         }
         lane0Count = lanes[0].q.size(); lane1Count = 0;
@@ -1039,7 +1162,7 @@ int PERF_CRITICAL_SCENE Scene::rasterizeBandImpl(int yMin, int yMax, uint8_t* tr
     // full painter's order with a per-triangle y-span test.
     const bool useList = bandListRows > 0 && yMin % bandListRows == 0 && yMax - yMin <= bandListRows
                          && yMin / bandListRows < MaxBandLists;
-    const std::vector<int32_t>& walk = useList ? bandOrder[yMin / bandListRows] : renderOrder;
+    const QueueVec<int32_t>& walk = useList ? bandOrder[yMin / bandListRows] : renderOrder;
     for (const int32_t idx : walk) {
         if (!useList && (renderYSpan[2 * idx + 1] < yMin || renderYSpan[2 * idx] >= yMax)) continue;
         const RenderTri& t = renderQueue[idx];

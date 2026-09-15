@@ -10,6 +10,7 @@
 #include "JetConfig.hpp"
 #include "PostFX.hpp"
 #include "Sprite2D.hpp"
+#include "QueueArena.hpp"   // JET_QUEUE_ARENA + QueueVec (an alias for std::vector when the flag is 0)
 
 namespace Renderer {
 
@@ -190,6 +191,21 @@ public:
     const void* queueStorage() const { return renderQueue.data(); }
     /// @brief Storage address of the lane-1 render queue (multi-core prepareFrame placement diagnostics).
     const void* lane1QueueStorage() const { return renderQueue.data() + lane1Begin; }
+    /// @name JET_QUEUE_ARENA placement diagnostics. Always callable; all zero / nullptr when the flag
+    ///       is 0 or when the arena could not be had and the per-vector fallback is carrying the frame.
+    /// @{
+    /// @brief Bytes in the single explicit-capability block behind the five queues.
+    size_t queueArenaSize() const;
+    /// @brief Bytes spent on alignment rather than on elements: inter-span padding, plus any
+    ///        over-allocation needed to align the block itself (heap_caps_malloc promises only its
+    ///        own alignment). Both are 0 in every layout measured so far.
+    size_t queueArenaPadding() const;
+    /// @brief Base address of the block, so a caller can ask esp_ptr_internal() about ALL five queues at once.
+    const void* queueArenaBase() const;
+    /// @brief Times a queue outgrew its arena slice and took general-heap storage instead. Must stay 0:
+    ///        a spilled span is placed by the allocator again, which is the thing the arena exists to stop.
+    uint32_t queueArenaSpills() const;
+    /// @}
 
     /// @brief Enable or disable per-frame framebuffer clearing.
     /// @param clear True to clear before rendering, false to preserve previous content.
@@ -400,15 +416,15 @@ private:
 #endif
     };
     int32_t bandKeyMin = INT32_MIN, bandKeyMax = INT32_MAX;   // setBandDepthGate
-    std::vector<RenderTri> renderQueue;
+    QueueVec<RenderTri> renderQueue;
     // One byte per triangle: background, 64 far-to-near depth buckets,
     // then overlay. Sorting never needs to fetch the full triangle payload.
     static constexpr int SortBucketCount = 66;
-    std::vector<uint8_t> renderBuckets;
+    QueueVec<uint8_t> renderBuckets;
     // Per-queued-triangle screen y extent (min, max) clamped to int16, captured
     // at emit time so rasterizeBand() can reject out-of-band triangles without
     // touching the (possibly external-RAM) RenderTri itself.
-    std::vector<int16_t> renderYSpan;
+    QueueVec<int16_t> renderYSpan;
     // Multi-core prepareFrame: objects [0, k) emit into lane 0 (the members above), objects [k, N) into lane 1 on
     // another core; lane 1 is appended to lane 0 afterwards, so insertion order (the painter's tie order) is exactly
     // the serial order. Each lane has its own transform scratch and profile counters.
@@ -454,9 +470,22 @@ private:
     // prepareFrame() each frame. Sorting (scattering) 4-byte indices
     // instead of whole RenderTri structs avoids a full second copy of the
     // queue per frame; rasterizeBand() walks this to draw in depth order.
-    std::vector<int32_t> renderOrder;
-    std::vector<int32_t> bandOrder[MaxBandLists];   // buildBandLists() output
+    QueueVec<int32_t> renderOrder;
+    QueueVec<int32_t> bandOrder[MaxBandLists];   // buildBandLists() output
     int bandListRows = 0;                           // rows per band the lists were built for (0 = none)
+    int queueBandLists = 0;                         // reserveQueues' bandLists, remembered so a growth re-slices the same layout
+    // Size (or re-size) the five queues for n triangles. One place, so reserveQueues and the
+    // overflow path cannot drift apart about what "sized" means.
+    void sizeQueues(size_t n, int bandLists);
+#if JET_QUEUE_ARENA
+    JetArenaBlock queueArena;          // the ONE block; see QueueArena.hpp for why it exists
+    size_t queueArenaPad = 0;          // bytes of it lost to inter-span alignment padding
+    /// @brief Allocate a block for n triangles + bandLists band lists and re-point all five spans at
+    ///        it, carrying their contents over. Leaves the current arena untouched and returns false
+    ///        (after saying so, with the size) if the block cannot be had -- the caller then falls
+    ///        back to the per-vector path rather than run with a half-built queue.
+    bool allocQueueArena(size_t n, int bandLists);
+#endif
 
     Camera* camera;
     DirectionalLight* directionalLight;
