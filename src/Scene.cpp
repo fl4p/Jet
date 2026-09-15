@@ -1416,10 +1416,15 @@ void PERF_CRITICAL Scene::renderObject(PrepareLane& L, Object* obj,
         fM10 = fCamM10; fM11 = fCamM11; fM12 = fCamM12;
         fM20 = fCamM20; fM21 = fCamM21; fM22 = fCamM22;
     }
+    // The object->camera translation, and the ONLY place sub-unit position can
+    // still matter: everything downstream of here is already float. camPos stays
+    // an integer lattice point on purpose -- rounding the CAMERA moves the whole
+    // world together, which is not what a single object jittering against the
+    // terrain looks like.
     const int32_t iDx = objPos.x - camPos.x, iDy = objPos.y - camPos.y, iDz = objPos.z - camPos.z;
-    const float fDx = (float)iDx;
-    const float fDy = (float)iDy;
-    const float fDz = (float)iDz;
+    const float fDx = obj->positionFloat ? (obj->posFx - (float)camPos.x) : (float)iDx;
+    const float fDy = obj->positionFloat ? (obj->posFy - (float)camPos.y) : (float)iDy;
+    const float fDz = obj->positionFloat ? (obj->posFz - (float)camPos.z) : (float)iDz;
     const float fTx = fCamM00*fDx + fCamM01*fDy + fCamM02*fDz;
     const float fTy = fCamM10*fDx + fCamM11*fDy + fCamM12*fDz;
     const float fTz = fCamM20*fDx + fCamM21*fDy + fCamM22*fDz;

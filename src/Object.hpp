@@ -234,6 +234,7 @@ public:
     /// @param y World Y.
     /// @param z World Z.
     void setPosition(int32_t x, int32_t y, int32_t z);
+    void setPositionF(float x, float y, float z);
     /// @brief Set the world-space position.
     /// @param pos World-space position.
     void setPosition(const Vector3& pos);
@@ -261,6 +262,18 @@ public:
     /// the int fields stay in sync (truncated) for readers like cull caches.
     float rotFx = 0.0f, rotFy = 0.0f, rotFz = 0.0f;
     bool rotationFloat = false;
+
+    /// Sub-unit world position. `position` is an integer lattice point, which is
+    /// fine for scenery that never moves and wrong for anything that moves
+    /// SLOWLY ACROSS the view: at 240 px and a 75 deg fov one world unit is
+    /// 1.56 px at 100 units of range, so an object drifting sideways at less
+    /// than one unit per frame does not move, does not move, then jumps a whole
+    /// pixel and a half. Measured on a networked aircraft: per-frame step CV
+    /// 28 % on the float pose and 144 % after `lroundf`.
+    /// Set through setPositionF; `posF*` wins over `position` while
+    /// positionFloat is set, exactly as rotF* wins over `rotation`.
+    float posFx = 0, posFy = 0, posFz = 0;
+    bool positionFloat = false;
     void rotateF(float rx, float ry, float rz);
     void setRotationF(float rx, float ry, float rz);
 

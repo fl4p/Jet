@@ -215,6 +215,7 @@ namespace Renderer
 
     void Object::setPosition(int32_t x, int32_t y, int32_t z)
     {
+        positionFloat = false;   // an integer set is a deliberate return to the lattice
         position.x = x;
         position.y = y;
         position.z = z;
@@ -252,6 +253,19 @@ namespace Renderer
         rotation.x %= ANGLE_MAX;
         rotation.y %= ANGLE_MAX;
         rotation.z %= ANGLE_MAX;
+    }
+
+    // The integer position is kept in step because culling, the far pre-cull and
+    // the bounding-box paths all read it; only the per-vertex translation reads
+    // the float triple. Rounded, not truncated -- a truncating cast biases every
+    // object half a unit toward the origin.
+    void Object::setPositionF(float x, float y, float z)
+    {
+        positionFloat = true;
+        posFx = x; posFy = y; posFz = z;
+        position.x = (int32_t)lroundf(x);
+        position.y = (int32_t)lroundf(y);
+        position.z = (int32_t)lroundf(z);
     }
 
     void Object::setRotationF(float rx, float ry, float rz)
