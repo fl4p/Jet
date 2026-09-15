@@ -1,0 +1,3013 @@
+- generic [ref=e2]:
+  - navigation [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - link [ref=e6] [cursor=pointer]:
+          - /url: ../../index.html
+          - text:  ESP-IDF Programming Guide
+          - img "Logo" [ref=e7]
+        - combobox [ref=e9]:
+          - option "Choose target..." [disabled]
+          - option "ESP32"
+          - option "ESP32-S2"
+          - option "ESP32-S3" [selected]
+          - option "ESP32-S31"
+          - option "ESP32-C2"
+          - option "ESP32-C3"
+          - option "ESP32-C5"
+          - option "ESP32-C6"
+          - option "ESP32-C61"
+          - option "ESP32-H2"
+          - option "ESP32-P4"
+        - combobox [ref=e11]:
+          - option "Choose version..." [disabled]
+          - option "stable (v6.1)" [selected]
+          - option "v6.0.3"
+          - option "v5.5.5"
+          - option "v5.4.4"
+          - option "v5.3.5"
+          - option "v5.2.8"
+          - option "Pre-Release Versions" [disabled]
+          - option "master (latest)"
+          - option "release/v6.1"
+          - option "release/v6.0"
+          - option "release/v5.5"
+          - option "release/v5.4"
+          - option "release/v5.3"
+          - option "release/v5.2"
+        - search [ref=e12]:
+          - textbox "Search docs" [ref=e14]
+      - navigation "Navigation menu" [ref=e15]:
+        - list [ref=e16]:
+          - listitem [ref=e17]:
+            - link "Get Started" [ref=e18] [cursor=pointer]:
+              - /url: ../../get-started/index.html
+          - listitem [ref=e19]:
+            - link [ref=e20] [cursor=pointer]:
+              - /url: ../index.html
+              - button "" [ref=e21]
+              - text: API Reference
+            - list [ref=e22]:
+              - listitem [ref=e23]:
+                - link "API Conventions" [ref=e24] [cursor=pointer]:
+                  - /url: ../api-conventions.html
+              - listitem [ref=e25]:
+                - link "Application Protocols" [ref=e26] [cursor=pointer]:
+                  - /url: ../protocols/index.html
+              - listitem [ref=e27]:
+                - link [ref=e28] [cursor=pointer]:
+                  - /url: ../bluetooth/index.html
+                  - text: Bluetooth
+                  - superscript [ref=e29]: ®
+                  - text: API
+              - listitem [ref=e30]:
+                - link "Error Codes Reference" [ref=e31] [cursor=pointer]:
+                  - /url: ../error-codes.html
+              - listitem [ref=e32]:
+                - link "Networking APIs" [ref=e33] [cursor=pointer]:
+                  - /url: ../network/index.html
+              - listitem [ref=e34]:
+                - link "Peripherals API" [ref=e35] [cursor=pointer]:
+                  - /url: ../peripherals/index.html
+              - listitem [ref=e36]:
+                - link "Provisioning API" [ref=e37] [cursor=pointer]:
+                  - /url: ../provisioning/index.html
+              - listitem [ref=e38]:
+                - link "Storage API" [ref=e39] [cursor=pointer]:
+                  - /url: ../storage/index.html
+              - listitem [ref=e40]:
+                - link [ref=e41] [cursor=pointer]:
+                  - /url: index.html
+                  - button "" [ref=e42]
+                  - text: System API
+                - list [ref=e43]:
+                  - listitem [ref=e44]:
+                    - link "App Image Format" [ref=e45] [cursor=pointer]:
+                      - /url: app_image_format.html
+                  - listitem [ref=e46]:
+                    - link "Bootloader Image Format" [ref=e47] [cursor=pointer]:
+                      - /url: bootloader_image_format.html
+                  - listitem [ref=e48]:
+                    - link "Application Level Tracing" [ref=e49] [cursor=pointer]:
+                      - /url: app_trace.html
+                  - listitem [ref=e50]:
+                    - link "Call Function with External Stack" [ref=e51] [cursor=pointer]:
+                      - /url: esp_function_with_shared_stack.html
+                  - listitem [ref=e52]:
+                    - link "Chip Revision" [ref=e53] [cursor=pointer]:
+                      - /url: chip_revision.html
+                  - listitem [ref=e54]:
+                    - link "Console" [ref=e55] [cursor=pointer]:
+                      - /url: console.html
+                  - listitem [ref=e56]:
+                    - link "eFuse Manager" [ref=e57] [cursor=pointer]:
+                      - /url: efuse.html
+                  - listitem [ref=e58]:
+                    - link "Error Code and Helper Functions" [ref=e59] [cursor=pointer]:
+                      - /url: esp_err.html
+                  - listitem [ref=e60]:
+                    - link "ESP HTTPS OTA" [ref=e61] [cursor=pointer]:
+                      - /url: esp_https_ota.html
+                  - listitem [ref=e62]:
+                    - link "Event Loop Library" [ref=e63] [cursor=pointer]:
+                      - /url: esp_event.html
+                  - listitem [ref=e64]:
+                    - link "FreeRTOS Overview" [ref=e65] [cursor=pointer]:
+                      - /url: freertos.html
+                  - listitem [ref=e66]:
+                    - link "FreeRTOS (IDF)" [ref=e67] [cursor=pointer]:
+                      - /url: freertos_idf.html
+                  - listitem [ref=e68]:
+                    - link "FreeRTOS (Supplemental Features)" [ref=e69] [cursor=pointer]:
+                      - /url: freertos_additions.html
+                  - listitem [ref=e70]:
+                    - link [expanded] [ref=e71] [cursor=pointer]:
+                      - /url: "#"
+                      - button "" [ref=e72]
+                      - text: Heap Memory Allocation
+                    - list [ref=e73]:
+                      - listitem [ref=e74]:
+                        - link "Stack and Heap" [ref=e75] [cursor=pointer]:
+                          - /url: "#stack-and-heap"
+                      - listitem [ref=e76]:
+                        - link "Memory Capabilities" [ref=e77] [cursor=pointer]:
+                          - /url: "#memory-capabilities"
+                      - listitem [ref=e78]:
+                        - link "Available Heap" [ref=e79] [cursor=pointer]:
+                          - /url: "#available-heap"
+                      - listitem [ref=e80]:
+                        - link "Special Capabilities" [ref=e81] [cursor=pointer]:
+                          - /url: "#special-capabilities"
+                      - listitem [ref=e82]:
+                        - link "Thread Safety" [ref=e83] [cursor=pointer]:
+                          - /url: "#thread-safety"
+                      - listitem [ref=e84]:
+                        - link "Calling Heap-Related Functions from ISR" [ref=e85] [cursor=pointer]:
+                          - /url: "#calling-heap-related-functions-from-isr"
+                      - listitem [ref=e86]:
+                        - link "Heap Tracing & Debugging" [ref=e87] [cursor=pointer]:
+                          - /url: "#heap-tracing-debugging"
+                      - listitem [ref=e88]:
+                        - link "Implementation Notes" [ref=e89] [cursor=pointer]:
+                          - /url: "#implementation-notes"
+                      - listitem [ref=e90]:
+                        - link "API Reference - Heap Allocation" [ref=e91] [cursor=pointer]:
+                          - /url: "#api-reference-heap-allocation"
+                      - listitem [ref=e92]:
+                        - link "API Reference - Initialisation" [ref=e93] [cursor=pointer]:
+                          - /url: "#api-reference-initialisation"
+                      - listitem [ref=e94]:
+                        - link "API Reference - Multi-Heap API" [ref=e95] [cursor=pointer]:
+                          - /url: "#api-reference-multi-heap-api"
+                  - listitem [ref=e96]:
+                    - link "Memory Management for MMU Supported Memory" [ref=e97] [cursor=pointer]:
+                      - /url: mm.html
+                  - listitem [ref=e98]:
+                    - link "Memory Synchronization" [ref=e99] [cursor=pointer]:
+                      - /url: mm_sync.html
+                  - listitem [ref=e100]:
+                    - link "Heap Memory Debugging" [ref=e101] [cursor=pointer]:
+                      - /url: heap_debug.html
+                  - listitem [ref=e102]:
+                    - link "ESP Timer (High Resolution Timer)" [ref=e103] [cursor=pointer]:
+                      - /url: esp_timer.html
+                  - listitem [ref=e104]:
+                    - link "Internal and Unstable APIs" [ref=e105] [cursor=pointer]:
+                      - /url: internal-unstable.html
+                  - listitem [ref=e106]:
+                    - link "Inter-Processor Call (IPC)" [ref=e107] [cursor=pointer]:
+                      - /url: ipc.html
+                  - listitem [ref=e108]:
+                    - link "Interrupt Allocation" [ref=e109] [cursor=pointer]:
+                      - /url: intr_alloc.html
+                  - listitem [ref=e110]:
+                    - link "Logging library" [ref=e111] [cursor=pointer]:
+                      - /url: log.html
+                  - listitem [ref=e112]:
+                    - link "Miscellaneous System APIs" [ref=e113] [cursor=pointer]:
+                      - /url: misc_system_api.html
+                  - listitem [ref=e114]:
+                    - link "Over The Air Updates (OTA)" [ref=e115] [cursor=pointer]:
+                      - /url: ota.html
+                  - listitem [ref=e116]:
+                    - link "Performance Monitor" [ref=e117] [cursor=pointer]:
+                      - /url: perfmon.html
+                  - listitem [ref=e118]:
+                    - link "Power Management" [ref=e119] [cursor=pointer]:
+                      - /url: power_management.html
+                  - listitem [ref=e120]:
+                    - link "POSIX Support (Including POSIX Threads Support)" [ref=e121] [cursor=pointer]:
+                      - /url: pthread.html
+                  - listitem [ref=e122]:
+                    - link "Random Number Generation" [ref=e123] [cursor=pointer]:
+                      - /url: random.html
+                  - listitem [ref=e124]:
+                    - link "Sleep Modes" [ref=e125] [cursor=pointer]:
+                      - /url: sleep_modes.html
+                  - listitem [ref=e126]:
+                    - link "SoC Capability Macros" [ref=e127] [cursor=pointer]:
+                      - /url: soc_caps.html
+                  - listitem [ref=e128]:
+                    - link "System Time" [ref=e129] [cursor=pointer]:
+                      - /url: system_time.html
+                  - listitem [ref=e130]:
+                    - link "Ultra Low Power (ULP) coprocessor" [ref=e131] [cursor=pointer]:
+                      - /url: ulp.html
+                  - listitem [ref=e132]:
+                    - link "Watchdogs" [ref=e133] [cursor=pointer]:
+                      - /url: wdts.html
+              - listitem [ref=e134]:
+                - link "Configuration Options Reference" [ref=e135] [cursor=pointer]:
+                  - /url: ../kconfig-reference.html
+          - listitem [ref=e136]:
+            - link "Hardware Reference" [ref=e137] [cursor=pointer]:
+              - /url: ../../hw-reference/index.html
+          - listitem [ref=e138]:
+            - link "API Guides" [ref=e139] [cursor=pointer]:
+              - /url: ../../api-guides/index.html
+          - listitem [ref=e140]:
+            - link "Security Guides" [ref=e141] [cursor=pointer]:
+              - /url: ../../security/index.html
+          - listitem [ref=e142]:
+            - link "Migration Guides" [ref=e143] [cursor=pointer]:
+              - /url: ../../migration-guides/index.html
+          - listitem [ref=e144]:
+            - link "Libraries and Frameworks" [ref=e145] [cursor=pointer]:
+              - /url: ../../libraries-and-frameworks/index.html
+          - listitem [ref=e146]:
+            - link "Contributions Guide" [ref=e147] [cursor=pointer]:
+              - /url: ../../contribute/index.html
+          - listitem [ref=e148]:
+            - link "ESP-IDF Versions" [ref=e149] [cursor=pointer]:
+              - /url: ../../versions.html
+          - listitem [ref=e150]:
+            - link "Resources" [ref=e151] [cursor=pointer]:
+              - /url: ../../resources.html
+          - listitem [ref=e152]:
+            - link "Copyrights and Licenses" [ref=e153] [cursor=pointer]:
+              - /url: ../../COPYRIGHT.html
+          - listitem [ref=e154]:
+            - link "About" [ref=e155] [cursor=pointer]:
+              - /url: ../../about.html
+          - listitem [ref=e156]:
+            - link "Switch Between Languages" [ref=e157] [cursor=pointer]:
+              - /url: ../../languages.html
+  - generic [ref=e158]:
+    - text: 
+    - generic [ref=e160]:
+      - navigation "Page navigation" [ref=e161]:
+        - list [ref=e162]:
+          - listitem [ref=e163]:
+            - link "Home" [ref=e164] [cursor=pointer]:
+              - /url: ../../index.html
+              - text: 
+          - listitem [ref=e165]:
+            - text: /
+            - link "API Reference" [ref=e166] [cursor=pointer]:
+              - /url: ../index.html
+          - listitem [ref=e167]:
+            - text: /
+            - link "System API" [ref=e168] [cursor=pointer]:
+              - /url: index.html
+          - listitem [ref=e169]: /Heap Memory Allocation
+          - listitem [ref=e170]:
+            - link " Edit on GitHub" [ref=e171] [cursor=pointer]:
+              - /url: https://github.com/espressif/esp-idf/blob/v6.1/docs/en/api-reference/system/mem_alloc.rst
+        - separator [ref=e172]
+      - main [ref=e173]:
+        - generic [ref=e175]:
+          - heading [level=1] [ref=e176]:
+            - text: Heap Memory Allocation
+            - link "" [ref=e177] [cursor=pointer]:
+              - /url: "#heap-memory-allocation"
+          - paragraph [ref=e178]:
+            - link "[中文]" [ref=e179] [cursor=pointer]:
+              - /url: ../../../../../zh_CN/v6.1/esp32s3/api-reference/system/mem_alloc.html
+          - generic [ref=e180]:
+            - heading [level=2] [ref=e181]:
+              - text: Stack and Heap
+              - link "" [ref=e182] [cursor=pointer]:
+                - /url: "#stack-and-heap"
+            - paragraph [ref=e183]:
+              - text: ESP-IDF applications use the common computer architecture patterns of
+              - strong [ref=e184]: stack
+              - text: (dynamic memory allocated by program control flow),
+              - strong [ref=e185]: heap
+              - text: (dynamic memory allocated by function calls), and
+              - strong [ref=e186]: static memory
+              - text: (memory allocated at compile time).
+            - paragraph [ref=e187]:
+              - text: Because ESP-IDF is a multi-threaded RTOS environment, each RTOS task has its own stack. By default, each of these stacks is allocated from the heap when the task is created. See
+              - link [ref=e188] [cursor=pointer]:
+                - /url: freertos_idf.html#_CPPv417xTaskCreateStatic14TaskFunction_tPCKcK8uint32_tPCv11UBaseType_tPC11StackType_tPC12StaticTask_t
+                - code [ref=e189]: xTaskCreateStatic()
+              - text: for the alternative where stacks are statically allocated.
+            - paragraph [ref=e190]: Because ESP32-S3 uses multiple types of RAM, it also contains multiple heaps with different capabilities. A capabilities-based memory allocator allows apps to make heap allocations for different purposes.
+            - paragraph [ref=e191]:
+              - text: For most purposes, the C Standard Library's
+              - code [ref=e192]: malloc()
+              - text: and
+              - code [ref=e193]: free()
+              - text: functions can be used for heap allocation without any special consideration. However, in order to fully make use of all of the memory types and their characteristics, ESP-IDF also has a capabilities-based heap memory allocator. If you want to have a memory with certain properties (e.g.,
+              - link "DMA-Capable Memory" [ref=e194] [cursor=pointer]:
+                - /url: "#dma-capable-memory"
+              - text: or executable-memory), you can create an OR-mask of the required capabilities and pass that to
+              - link [ref=e195] [cursor=pointer]:
+                - /url: "#_CPPv416heap_caps_malloc6size_t8uint32_t"
+                - code [ref=e196]: heap_caps_malloc()
+              - text: .
+          - generic [ref=e197]:
+            - heading [level=2] [ref=e198]:
+              - text: Memory Capabilities
+              - link "" [ref=e199] [cursor=pointer]:
+                - /url: "#memory-capabilities"
+            - paragraph [ref=e200]: "The ESP32-S3 contains multiple types of RAM:"
+            - list [ref=e201]:
+              - listitem [ref=e202]:
+                - paragraph [ref=e203]: DRAM (Data RAM) is memory that is connected to CPU's data bus and is used to hold data. This is the most common kind of memory accessed as a heap.
+              - listitem [ref=e204]:
+                - paragraph [ref=e205]:
+                  - text: IRAM (Instruction RAM) is memory that is connected to the CPU's instruction bus and usually holds executable data only (i.e., instructions). If accessed as generic memory, all accesses must be aligned to
+                  - link "32-Bit Accessible Memory" [ref=e206] [cursor=pointer]:
+                    - /url: "#bit-accessible-memory"
+                  - text: .
+              - listitem [ref=e207]:
+                - paragraph [ref=e208]: D/IRAM is RAM that is connected to CPU's data bus and instruction bus, thus can be used either Instruction or Data RAM.
+            - paragraph [ref=e209]:
+              - text: For more details on these internal memory types, see
+              - link "Memory Types" [ref=e210] [cursor=pointer]:
+                - /url: ../../api-guides/memory-types.html#memory-layout
+              - text: .
+            - paragraph [ref=e211]:
+              - text: It is also possible to connect external SPI RAM to the ESP32-S3. The
+              - link "external RAM" [ref=e212] [cursor=pointer]:
+                - /url: ../../api-guides/external-ram.html
+              - text: is integrated into the ESP32-S3's memory map via the cache, and accessed similarly to DRAM.
+            - paragraph [ref=e213]:
+              - text: All DRAM memory is single-byte accessible, thus all DRAM heaps possess the
+              - code [ref=e214]: MALLOC_CAP_8BIT
+              - text: capability. Users can call
+              - code [ref=e215]: heap_caps_get_free_size(MALLOC_CAP_8BIT)
+              - text: to get the free size of all DRAM heaps.
+            - paragraph [ref=e216]:
+              - text: When calling
+              - code [ref=e217]: malloc()
+              - text: ", the ESP-IDF"
+              - code [ref=e218]: malloc()
+              - text: internally calls
+              - code [ref=e219]: heap_caps_malloc_default(size)
+              - text: . This will allocate memory with the capability
+              - code [ref=e220]: MALLOC_CAP_DEFAULT
+              - text: ", which is byte-addressable."
+            - paragraph [ref=e221]:
+              - code [ref=e222]: MALLOC_CAP_DEFAULT
+              - text: describes the memory capability, not the exact allocation policy. In particular,
+              - code [ref=e223]: heap_caps_malloc(size, MALLOC_CAP_DEFAULT)
+              - text: is not required to follow the same placement strategy as
+              - code [ref=e224]: malloc()
+              - text: .
+            - paragraph [ref=e225]:
+              - text: For example, when
+              - link "external RAM" [ref=e226] [cursor=pointer]:
+                - /url: ../../api-guides/external-ram.html
+              - text: is added to the capability allocator,
+              - code [ref=e227]: heap_caps_malloc(size, MALLOC_CAP_DEFAULT)
+              - text: may return external RAM, while
+              - code [ref=e228]: malloc()
+              - text: may still prefer or require internal RAM depending on the configuration.
+            - paragraph [ref=e229]:
+              - text: Because
+              - code [ref=e230]: malloc()
+              - text: uses the capabilities-based allocation system, memory allocated using
+              - link [ref=e231] [cursor=pointer]:
+                - /url: "#_CPPv416heap_caps_malloc6size_t8uint32_t"
+                - code [ref=e232]: heap_caps_malloc()
+              - text: can be freed by calling the standard
+              - code [ref=e233]: free()
+              - text: function.
+          - generic [ref=e234]:
+            - heading [level=2] [ref=e235]:
+              - text: Available Heap
+              - link "" [ref=e236] [cursor=pointer]:
+                - /url: "#available-heap"
+            - generic [ref=e237]:
+              - heading [level=3] [ref=e238]:
+                - text: DRAM
+                - link "" [ref=e239] [cursor=pointer]:
+                  - /url: "#dram"
+              - paragraph [ref=e240]: At startup, the DRAM heap contains all data memory that is not statically allocated by the app. Reducing statically-allocated buffers increases the amount of available free heap.
+              - paragraph [ref=e241]:
+                - text: To find the amount of statically allocated memory, use the
+                - link "idf.py size" [ref=e242] [cursor=pointer]:
+                  - /url: ../../api-guides/performance/size.html#idf-py-size
+                - text: command.
+              - generic [ref=e243]:
+                - paragraph [ref=e244]:  Note
+                - paragraph [ref=e245]: At runtime, the available heap DRAM may be less than calculated at compile time, because, at startup, some memory is allocated from the heap before the FreeRTOS scheduler is started (including memory for the stacks of initial FreeRTOS tasks).
+            - generic [ref=e246]:
+              - heading [level=3] [ref=e247]:
+                - text: IRAM
+                - link "" [ref=e248] [cursor=pointer]:
+                  - /url: "#iram"
+              - paragraph [ref=e249]: At startup, the IRAM heap contains all instruction memory that is not used by the app executable code.
+              - paragraph [ref=e250]:
+                - text: The
+                - link "idf.py size" [ref=e251] [cursor=pointer]:
+                  - /url: ../../api-guides/performance/size.html#idf-py-size
+                - text: command can be used to find the amount of IRAM used by the app.
+            - generic [ref=e252]:
+              - heading [level=3] [ref=e253]:
+                - text: D/IRAM
+                - link "" [ref=e254] [cursor=pointer]:
+                  - /url: "#d-iram"
+              - paragraph [ref=e255]: Some memory in the ESP32-S3 is available as either DRAM or IRAM. If memory is allocated from a D/IRAM region, the free heap size for both types of memory will decrease.
+            - generic [ref=e256]:
+              - heading [level=3] [ref=e257]:
+                - text: Heap Sizes
+                - link "" [ref=e258] [cursor=pointer]:
+                  - /url: "#heap-sizes"
+              - paragraph [ref=e259]: "At startup, all ESP-IDF apps log a summary of all heap addresses (and sizes) at level Info:"
+              - generic [ref=e261]:
+                - generic [ref=e262]: "I (252) heap_init: Initializing. RAM available for dynamic allocation: I (259) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM I (265) heap_init: At 3FFB2EC8 len 0002D138 (180 KiB): DRAM I (272) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM I (278) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM I (284) heap_init: At 4008944C len 00016BB4 (90 KiB): IRAM"
+                - button "Copy to clipboard" [ref=e263] [cursor=pointer]:
+                  - img "Copy to clipboard" [ref=e264]
+            - generic [ref=e268]:
+              - heading [level=3] [ref=e269]:
+                - text: Finding Available Heap
+                - link "" [ref=e270] [cursor=pointer]:
+                  - /url: "#finding-available-heap"
+              - paragraph [ref=e271]:
+                - text: See
+                - link "Heap Information" [ref=e272] [cursor=pointer]:
+                  - /url: heap_debug.html#heap-information
+                - text: .
+          - generic [ref=e273]:
+            - heading [level=2] [ref=e274]:
+              - text: Special Capabilities
+              - link "" [ref=e275] [cursor=pointer]:
+                - /url: "#special-capabilities"
+            - generic [ref=e276]:
+              - heading [level=3] [ref=e277]:
+                - text: DMA-Capable Memory
+                - link "" [ref=e278] [cursor=pointer]:
+                  - /url: "#dma-capable-memory"
+              - paragraph [ref=e279]:
+                - text: Use the
+                - code [ref=e280]: MALLOC_CAP_DMA
+                - text: flag to allocate memory which is suitable for use with hardware DMA engines (for example SPI and I2S). This capability flag excludes any external PSRAM.
+              - paragraph [ref=e281]:
+                - text: The EDMA hardware feature allows DMA buffers to be placed in external PSRAM, but there may be additional alignment constraints. Consult the ESP32-S3 Technical Reference Manual for details. To allocate a DMA-capable external memory buffer, use the
+                - code [ref=e282]: MALLOC_CAP_SPIRAM | MALLOC_CAP_DMA
+                - text: capabilities flags; the heap allocator will take care of alignment requirements imposed by the cache and DMA subsystems. If a peripheral has additional alignment requirements, you can use
+                - link [ref=e283] [cursor=pointer]:
+                  - /url: "#_CPPv423heap_caps_aligned_alloc6size_t6size_t8uint32_t"
+                  - code [ref=e284]: heap_caps_aligned_alloc()
+                - text: with the necessary alignment specified.
+            - generic [ref=e285]:
+              - heading [level=3] [ref=e286]:
+                - text: 32-Bit Accessible Memory
+                - link "" [ref=e287] [cursor=pointer]:
+                  - /url: "#bit-accessible-memory"
+              - paragraph [ref=e288]:
+                - text: If a certain memory structure is only addressed in 32-bit units, for example, an array of ints or pointers, it can be useful to allocate it with the
+                - code [ref=e289]: MALLOC_CAP_32BIT
+                - text: flag. This also allows the allocator to give out IRAM memory, which is sometimes unavailable for a normal
+                - code [ref=e290]: malloc()
+                - text: call. This can help to use all the available memory in the ESP32-S3.
+              - paragraph [ref=e291]:
+                - text: Please note that on ESP32-S3 series chips,
+                - code [ref=e292]: MALLOC_CAP_32BIT
+                - text: cannot be used for storing floating-point variables. This is because
+                - code [ref=e293]: MALLOC_CAP_32BIT
+                - text: may return instruction RAM and the floating-point assembly instructions on ESP32-S3 cannot access instruction RAM.
+              - paragraph [ref=e294]:
+                - text: Memory allocated with
+                - code [ref=e295]: MALLOC_CAP_32BIT
+                - text: can
+                - strong [ref=e296]: only
+                - text: be accessed via 32-bit reads and writes, any other type of access will generate a fatal LoadStoreError exception.
+            - generic [ref=e297]:
+              - heading [level=3] [ref=e298]:
+                - text: External SPI Memory
+                - link "" [ref=e299] [cursor=pointer]:
+                  - /url: "#external-spi-memory"
+              - paragraph [ref=e300]:
+                - text: When
+                - link "external RAM" [ref=e301] [cursor=pointer]:
+                  - /url: ../../api-guides/external-ram.html
+                - text: is enabled, external SPI RAM can be allocated using standard
+                - code [ref=e302]: malloc
+                - text: calls, or via
+                - code [ref=e303]: heap_caps_malloc(MALLOC_CAP_SPIRAM)
+                - text: ", depending on the configuration. See"
+                - link "Configuring External RAM" [ref=e304] [cursor=pointer]:
+                  - /url: ../../api-guides/external-ram.html#external-ram-config
+                - text: for more details.
+            - generic [ref=e305]:
+              - heading [level=3] [ref=e306]:
+                - text: SIMD-Instruction-Capable Memory
+                - link "" [ref=e307] [cursor=pointer]:
+                  - /url: "#simd-instruction-capable-memory"
+              - paragraph [ref=e308]:
+                - code [ref=e309]: MALLOC_CAP_SIMD
+                - text: flag can be used to allocate memory which is accessible by SIMD (Single Instruction Multiple Data) instructions. The use of this flag also aligns the memory to a SIMD preferred data alignment size (16-byte) for a better performance.
+          - generic [ref=e310]:
+            - heading [level=2] [ref=e311]:
+              - text: Thread Safety
+              - link "" [ref=e312] [cursor=pointer]:
+                - /url: "#thread-safety"
+            - paragraph [ref=e313]: Heap functions are thread-safe, meaning they can be called from different tasks simultaneously without any limitations.
+            - paragraph [ref=e314]:
+              - text: It is technically possible to call
+              - code [ref=e315]: malloc
+              - text: ","
+              - code [ref=e316]: free
+              - text: ", and related functions from interrupt handler (ISR) context (see"
+              - link "Calling Heap-Related Functions from ISR" [ref=e317] [cursor=pointer]:
+                - /url: "#calling-heap-related-functions-from-isr"
+              - text: ). However, this is not recommended, as heap function calls may delay other interrupts. It is strongly recommended to refactor applications so that any buffers used by an ISR are pre-allocated outside of the ISR. Support for calling heap functions from ISRs may be removed in a future update.
+          - generic [ref=e318]:
+            - heading [level=2] [ref=e319]:
+              - text: Calling Heap-Related Functions from ISR
+              - link "" [ref=e320] [cursor=pointer]:
+                - /url: "#calling-heap-related-functions-from-isr"
+            - paragraph [ref=e321]: "The following functions from the heap component can be called from the interrupt handler (ISR):"
+            - list [ref=e322]:
+              - listitem [ref=e323]:
+                - paragraph [ref=e324]:
+                  - link [ref=e325] [cursor=pointer]:
+                    - /url: "#_CPPv416heap_caps_malloc6size_t8uint32_t"
+                    - code [ref=e326]: heap_caps_malloc()
+              - listitem [ref=e327]:
+                - paragraph [ref=e328]:
+                  - code [ref=e329]: heap_caps_malloc_default()
+              - listitem [ref=e330]:
+                - paragraph [ref=e331]:
+                  - code [ref=e332]: heap_caps_realloc_default()
+              - listitem [ref=e333]:
+                - paragraph [ref=e334]:
+                  - link [ref=e335] [cursor=pointer]:
+                    - /url: "#_CPPv423heap_caps_malloc_prefer6size_t6size_tz"
+                    - code [ref=e336]: heap_caps_malloc_prefer()
+              - listitem [ref=e337]:
+                - paragraph [ref=e338]:
+                  - link [ref=e339] [cursor=pointer]:
+                    - /url: "#_CPPv424heap_caps_realloc_preferPv6size_t6size_tz"
+                    - code [ref=e340]: heap_caps_realloc_prefer()
+              - listitem [ref=e341]:
+                - paragraph [ref=e342]:
+                  - link [ref=e343] [cursor=pointer]:
+                    - /url: "#_CPPv423heap_caps_calloc_prefer6size_t6size_t6size_tz"
+                    - code [ref=e344]: heap_caps_calloc_prefer()
+              - listitem [ref=e345]:
+                - paragraph [ref=e346]:
+                  - link [ref=e347] [cursor=pointer]:
+                    - /url: "#_CPPv414heap_caps_freePv"
+                    - code [ref=e348]: heap_caps_free()
+              - listitem [ref=e349]:
+                - paragraph [ref=e350]:
+                  - link [ref=e351] [cursor=pointer]:
+                    - /url: "#_CPPv417heap_caps_reallocPv6size_t8uint32_t"
+                    - code [ref=e352]: heap_caps_realloc()
+              - listitem [ref=e353]:
+                - paragraph [ref=e354]:
+                  - link [ref=e355] [cursor=pointer]:
+                    - /url: "#_CPPv416heap_caps_calloc6size_t6size_t8uint32_t"
+                    - code [ref=e356]: heap_caps_calloc()
+              - listitem [ref=e357]:
+                - paragraph [ref=e358]:
+                  - link [ref=e359] [cursor=pointer]:
+                    - /url: "#_CPPv423heap_caps_aligned_alloc6size_t6size_t8uint32_t"
+                    - code [ref=e360]: heap_caps_aligned_alloc()
+              - listitem [ref=e361]:
+                - paragraph [ref=e362]:
+                  - link [ref=e363] [cursor=pointer]:
+                    - /url: "#_CPPv422heap_caps_aligned_freePv"
+                    - code [ref=e364]: heap_caps_aligned_free()
+            - generic [ref=e365]:
+              - paragraph [ref=e366]:  Note
+              - paragraph [ref=e367]: However, this practice is strongly discouraged.
+          - generic [ref=e368]:
+            - heading [level=2] [ref=e369]:
+              - text: Heap Tracing & Debugging
+              - link "" [ref=e370] [cursor=pointer]:
+                - /url: "#heap-tracing-debugging"
+            - paragraph [ref=e371]:
+              - text: The following features are documented on the
+              - link "Heap Memory Debugging" [ref=e372] [cursor=pointer]:
+                - /url: heap_debug.html
+              - text: "page:"
+            - list [ref=e373]:
+              - listitem [ref=e374]:
+                - paragraph [ref=e375]:
+                  - link "Heap Information" [ref=e376] [cursor=pointer]:
+                    - /url: heap_debug.html#heap-information
+                  - text: (free space, etc.)
+              - listitem [ref=e377]:
+                - paragraph [ref=e378]:
+                  - link "Heap Allocation and Free Function Hooks" [ref=e379] [cursor=pointer]:
+                    - /url: heap_debug.html#heap-allocation-free
+              - listitem [ref=e380]:
+                - paragraph [ref=e381]:
+                  - link "Heap Corruption Detection" [ref=e382] [cursor=pointer]:
+                    - /url: heap_debug.html#heap-corruption
+              - listitem [ref=e383]:
+                - paragraph [ref=e384]:
+                  - link "Heap Tracing" [ref=e385] [cursor=pointer]:
+                    - /url: heap_debug.html#heap-tracing
+                  - text: (memory leak detection, monitoring, etc.)
+          - generic [ref=e386]:
+            - heading [level=2] [ref=e387]:
+              - text: Implementation Notes
+              - link "" [ref=e388] [cursor=pointer]:
+                - /url: "#implementation-notes"
+            - paragraph [ref=e389]: Knowledge about the regions of memory in the chip comes from the "SoC" component, which contains memory layout information for the chip, and the different capabilities of each region. Each region's capabilities are prioritized, so that (for example) dedicated DRAM and IRAM regions are used for allocations ahead of the more versatile D/IRAM regions.
+            - paragraph [ref=e390]:
+              - text: Each contiguous region of memory contains its own memory heap. The heaps are created using the
+              - link "multi_heap" [ref=e391] [cursor=pointer]:
+                - /url: "#multi-heap"
+              - text: functionality.
+              - code [ref=e392]: multi_heap
+              - text: allows any contiguous region of memory to be used as a heap.
+            - paragraph [ref=e393]:
+              - text: The heap capabilities allocator uses knowledge of the memory regions to initialize each individual heap. Allocation functions in the heap capabilities API will find the most appropriate heap for the allocation based on desired capabilities, available space, and preferences for each region's use, and then calling
+              - link [ref=e394] [cursor=pointer]:
+                - /url: "#_CPPv417multi_heap_malloc19multi_heap_handle_t6size_t"
+                - code [ref=e395]: multi_heap_malloc()
+              - text: for the heap situated in that particular region.
+            - paragraph [ref=e396]:
+              - text: Calling
+              - code [ref=e397]: free()
+              - text: involves finding the particular heap corresponding to the freed address, and then call
+              - link [ref=e398] [cursor=pointer]:
+                - /url: "#_CPPv415multi_heap_free19multi_heap_handle_tPv"
+                - code [ref=e399]: multi_heap_free()
+              - text: on that particular
+              - code [ref=e400]: multi_heap
+              - text: instance.
+          - generic [ref=e401]:
+            - heading [level=2] [ref=e402]:
+              - text: API Reference - Heap Allocation
+              - link "" [ref=e403] [cursor=pointer]:
+                - /url: "#api-reference-heap-allocation"
+            - generic [ref=e404]:
+              - heading [level=3] [ref=e405]:
+                - text: Header File
+                - link "" [ref=e406] [cursor=pointer]:
+                  - /url: "#header-file"
+              - list [ref=e407]:
+                - listitem [ref=e408]:
+                  - paragraph [ref=e409]:
+                    - link "components/heap/include/esp_heap_caps.h" [ref=e410] [cursor=pointer]:
+                      - /url: https://github.com/espressif/esp-idf/blob/v6.1/components/heap/include/esp_heap_caps.h
+                - listitem [ref=e411]:
+                  - paragraph [ref=e412]: "This header file can be included with:"
+                  - blockquote [ref=e413]:
+                    - generic [ref=e416]:
+                      - generic [ref=e417]: "#include \"esp_heap_caps.h\""
+                      - button "Copy to clipboard" [ref=e418] [cursor=pointer]:
+                        - img "Copy to clipboard" [ref=e419]
+            - generic [ref=e423]:
+              - heading [level=3] [ref=e424]:
+                - text: Functions
+                - link "" [ref=e425] [cursor=pointer]:
+                  - /url: "#functions"
+              - generic [ref=e426]:
+                - term [ref=e427]:
+                  - link "esp_err_t" [ref=e428] [cursor=pointer]:
+                    - /url: esp_err.html#_CPPv49esp_err_t
+                  - generic [ref=e430]: heap_caps_register_failed_alloc_callback
+                  - text: (
+                  - link "esp_alloc_failed_hook_t" [ref=e432] [cursor=pointer]:
+                    - /url: "#_CPPv423esp_alloc_failed_hook_t"
+                  - generic [ref=e434]: callback
+                  - text: )
+                  - link "" [ref=e435] [cursor=pointer]:
+                    - /url: "#_CPPv440heap_caps_register_failed_alloc_callback23esp_alloc_failed_hook_t"
+                - definition [ref=e436]:
+                  - paragraph [ref=e437]: registers a callback function to be invoked if a memory allocation operation fails
+                  - generic [ref=e438]:
+                    - term [ref=e439]:
+                      - text: Parameters
+                      - generic [ref=e440]: ":"
+                    - definition [ref=e441]:
+                      - paragraph [ref=e442]:
+                        - strong [ref=e443]: callback
+                        - text: "-- caller defined callback to be invoked"
+                    - term [ref=e444]:
+                      - text: Returns
+                      - generic [ref=e445]: ":"
+                    - definition [ref=e446]:
+                      - paragraph [ref=e447]: ESP_OK if callback was registered.
+              - generic [ref=e448]:
+                - term [ref=e449]:
+                  - generic [ref=e450]: void
+                  - generic [ref=e451]: "*"
+                  - generic [ref=e452]: heap_caps_malloc
+                  - text: (
+                  - generic [ref=e454]: size_t
+                  - generic [ref=e455]: size
+                  - text: ","
+                  - generic [ref=e456]: uint32_t
+                  - generic [ref=e457]: caps
+                  - text: )
+                  - link "" [ref=e458] [cursor=pointer]:
+                    - /url: "#_CPPv416heap_caps_malloc6size_t8uint32_t"
+                - definition [ref=e459]:
+                  - paragraph [ref=e460]: Allocate a chunk of memory which has the given capabilities.
+                  - paragraph [ref=e461]: Equivalent semantics to libc malloc(), for capability-aware memory.
+                  - generic [ref=e462]:
+                    - term [ref=e463]:
+                      - text: Parameters
+                      - generic [ref=e464]: ":"
+                    - definition [ref=e465]:
+                      - list [ref=e466]:
+                        - listitem [ref=e467]:
+                          - paragraph [ref=e468]:
+                            - strong [ref=e469]: size
+                            - text: "-- Size, in bytes, of the amount of memory to allocate"
+                        - listitem [ref=e470]:
+                          - paragraph [ref=e471]:
+                            - strong [ref=e472]: caps
+                            - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory to be returned"
+                    - term [ref=e473]:
+                      - text: Returns
+                      - generic [ref=e474]: ":"
+                    - definition [ref=e475]:
+                      - paragraph [ref=e476]: A pointer to the memory allocated on success, NULL on failure
+              - generic [ref=e477]:
+                - term [ref=e478]:
+                  - generic [ref=e479]: void
+                  - generic [ref=e480]: heap_caps_free
+                  - text: (
+                  - generic [ref=e482]: void
+                  - generic [ref=e483]: "*"
+                  - generic [ref=e484]: ptr
+                  - text: )
+                  - link "" [ref=e485] [cursor=pointer]:
+                    - /url: "#_CPPv414heap_caps_freePv"
+                - definition [ref=e486]:
+                  - paragraph [ref=e487]: Free memory previously allocated via heap_caps_malloc() or heap_caps_realloc().
+                  - paragraph [ref=e488]: Equivalent semantics to libc free(), for capability-aware memory.
+                  - paragraph [ref=e489]:
+                    - text: In IDF,
+                    - code [ref=e490]: free(p)
+                    - text: is equivalent to
+                    - code [ref=e491]: heap_caps_free(p)
+                    - text: .
+                  - generic [ref=e492]:
+                    - term [ref=e493]:
+                      - text: Parameters
+                      - generic [ref=e494]: ":"
+                    - definition [ref=e495]:
+                      - paragraph [ref=e496]:
+                        - strong [ref=e497]: ptr
+                        - text: "-- Pointer to memory previously returned from heap_caps_malloc() or heap_caps_realloc(). Can be NULL."
+              - generic [ref=e498]:
+                - term [ref=e499]:
+                  - generic [ref=e500]: void
+                  - generic [ref=e501]: "*"
+                  - generic [ref=e502]: heap_caps_realloc
+                  - text: (
+                  - generic [ref=e504]: void
+                  - generic [ref=e505]: "*"
+                  - generic [ref=e506]: ptr
+                  - text: ","
+                  - generic [ref=e507]: size_t
+                  - generic [ref=e508]: size
+                  - text: ","
+                  - generic [ref=e509]: uint32_t
+                  - generic [ref=e510]: caps
+                  - text: )
+                  - link "" [ref=e511] [cursor=pointer]:
+                    - /url: "#_CPPv417heap_caps_reallocPv6size_t8uint32_t"
+                - definition [ref=e512]:
+                  - paragraph [ref=e513]: Reallocate memory previously allocated via heap_caps_malloc() or heap_caps_realloc().
+                  - paragraph [ref=e514]: Equivalent semantics to libc realloc(), for capability-aware memory.
+                  - paragraph [ref=e515]:
+                    - text: In IDF,
+                    - code [ref=e516]: realloc(p, s)
+                    - text: is equivalent to
+                    - code [ref=e517]: heap_caps_realloc(p, s, MALLOC_CAP_8BIT)
+                    - text: .
+                  - paragraph [ref=e518]: "'caps' parameter can be different to the capabilities that any original 'ptr' was allocated with. In this way, realloc can be used to \"move\" a buffer if necessary to ensure it meets a new set of capabilities."
+                  - generic [ref=e519]:
+                    - term [ref=e520]:
+                      - text: Parameters
+                      - generic [ref=e521]: ":"
+                    - definition [ref=e522]:
+                      - list [ref=e523]:
+                        - listitem [ref=e524]:
+                          - paragraph [ref=e525]:
+                            - strong [ref=e526]: ptr
+                            - text: "-- Pointer to previously allocated memory, or NULL for a new allocation."
+                        - listitem [ref=e527]:
+                          - paragraph [ref=e528]:
+                            - strong [ref=e529]: size
+                            - text: "-- Size of the new buffer requested, or 0 to free the buffer."
+                        - listitem [ref=e530]:
+                          - paragraph [ref=e531]:
+                            - strong [ref=e532]: caps
+                            - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory desired for the new allocation."
+                    - term [ref=e533]:
+                      - text: Returns
+                      - generic [ref=e534]: ":"
+                    - definition [ref=e535]:
+                      - paragraph [ref=e536]: Pointer to a new buffer of size 'size' with capabilities 'caps', or NULL if allocation failed.
+              - generic [ref=e537]:
+                - term [ref=e538]:
+                  - generic [ref=e539]: void
+                  - generic [ref=e540]: "*"
+                  - generic [ref=e541]: heap_caps_aligned_alloc
+                  - text: (
+                  - generic [ref=e543]: size_t
+                  - generic [ref=e544]: alignment
+                  - text: ","
+                  - generic [ref=e545]: size_t
+                  - generic [ref=e546]: size
+                  - text: ","
+                  - generic [ref=e547]: uint32_t
+                  - generic [ref=e548]: caps
+                  - text: )
+                  - link "" [ref=e549] [cursor=pointer]:
+                    - /url: "#_CPPv423heap_caps_aligned_alloc6size_t6size_t8uint32_t"
+                - definition [ref=e550]:
+                  - paragraph [ref=e551]: Allocate an aligned chunk of memory which has the given capabilities.
+                  - paragraph [ref=e552]: Equivalent semantics to libc aligned_alloc(), for capability-aware memory.
+                  - generic [ref=e553]:
+                    - term [ref=e554]:
+                      - text: Parameters
+                      - generic [ref=e555]: ":"
+                    - definition [ref=e556]:
+                      - list [ref=e557]:
+                        - listitem [ref=e558]:
+                          - paragraph [ref=e559]:
+                            - strong [ref=e560]: alignment
+                            - text: "-- How the pointer received needs to be aligned must be a power of two"
+                        - listitem [ref=e561]:
+                          - paragraph [ref=e562]:
+                            - strong [ref=e563]: size
+                            - text: "-- Size, in bytes, of the amount of memory to allocate"
+                        - listitem [ref=e564]:
+                          - paragraph [ref=e565]:
+                            - strong [ref=e566]: caps
+                            - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory to be returned"
+                    - term [ref=e567]:
+                      - text: Returns
+                      - generic [ref=e568]: ":"
+                    - definition [ref=e569]:
+                      - paragraph [ref=e570]: A pointer to the memory allocated on success, NULL on failure
+              - generic [ref=e571]:
+                - term [ref=e572]:
+                  - generic [ref=e573]: void
+                  - generic [ref=e574]: heap_caps_aligned_free
+                  - text: (
+                  - generic [ref=e576]: void
+                  - generic [ref=e577]: "*"
+                  - generic [ref=e578]: ptr
+                  - text: )
+                  - link "" [ref=e579] [cursor=pointer]:
+                    - /url: "#_CPPv422heap_caps_aligned_freePv"
+                - definition [ref=e580]:
+                  - paragraph [ref=e581]: Used to deallocate memory previously allocated with heap_caps_aligned_alloc.
+                  - generic [ref=e582]:
+                    - paragraph [ref=e583]:  Note
+                    - paragraph [ref=e584]: This function is deprecated, please consider using heap_caps_free() instead
+                  - generic [ref=e585]:
+                    - term [ref=e586]:
+                      - text: Parameters
+                      - generic [ref=e587]: ":"
+                    - definition [ref=e588]:
+                      - paragraph [ref=e589]:
+                        - strong [ref=e590]: ptr
+                        - text: "-- Pointer to the memory allocated"
+              - generic [ref=e591]:
+                - term [ref=e592]:
+                  - generic [ref=e593]: void
+                  - generic [ref=e594]: "*"
+                  - generic [ref=e595]: heap_caps_aligned_calloc
+                  - text: (
+                  - generic [ref=e597]: size_t
+                  - generic [ref=e598]: alignment
+                  - text: ","
+                  - generic [ref=e599]: size_t
+                  - generic [ref=e600]: "n"
+                  - text: ","
+                  - generic [ref=e601]: size_t
+                  - generic [ref=e602]: size
+                  - text: ","
+                  - generic [ref=e603]: uint32_t
+                  - generic [ref=e604]: caps
+                  - text: )
+                  - link "" [ref=e605] [cursor=pointer]:
+                    - /url: "#_CPPv424heap_caps_aligned_calloc6size_t6size_t6size_t8uint32_t"
+                - definition [ref=e606]:
+                  - paragraph [ref=e607]: Allocate an aligned chunk of memory which has the given capabilities. The initialized value in the memory is set to zero.
+                  - generic [ref=e608]:
+                    - term [ref=e609]:
+                      - text: Parameters
+                      - generic [ref=e610]: ":"
+                    - definition [ref=e611]:
+                      - list [ref=e612]:
+                        - listitem [ref=e613]:
+                          - paragraph [ref=e614]:
+                            - strong [ref=e615]: alignment
+                            - text: "-- How the pointer received needs to be aligned must be a power of two"
+                        - listitem [ref=e616]:
+                          - paragraph [ref=e617]:
+                            - strong [ref=e618]: "n"
+                            - text: "-- Number of continuing chunks of memory to allocate"
+                        - listitem [ref=e619]:
+                          - paragraph [ref=e620]:
+                            - strong [ref=e621]: size
+                            - text: "-- Size, in bytes, of a chunk of memory to allocate"
+                        - listitem [ref=e622]:
+                          - paragraph [ref=e623]:
+                            - strong [ref=e624]: caps
+                            - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory to be returned"
+                    - term [ref=e625]:
+                      - text: Returns
+                      - generic [ref=e626]: ":"
+                    - definition [ref=e627]:
+                      - paragraph [ref=e628]: A pointer to the memory allocated on success, NULL on failure
+              - generic [ref=e629]:
+                - term [ref=e630]:
+                  - generic [ref=e631]: void
+                  - generic [ref=e632]: "*"
+                  - generic [ref=e633]: heap_caps_calloc
+                  - text: (
+                  - generic [ref=e635]: size_t
+                  - generic [ref=e636]: "n"
+                  - text: ","
+                  - generic [ref=e637]: size_t
+                  - generic [ref=e638]: size
+                  - text: ","
+                  - generic [ref=e639]: uint32_t
+                  - generic [ref=e640]: caps
+                  - text: )
+                  - link "" [ref=e641] [cursor=pointer]:
+                    - /url: "#_CPPv416heap_caps_calloc6size_t6size_t8uint32_t"
+                - definition [ref=e642]:
+                  - paragraph [ref=e643]: Allocate a chunk of memory which has the given capabilities. The initialized value in the memory is set to zero.
+                  - paragraph [ref=e644]: Equivalent semantics to libc calloc(), for capability-aware memory.
+                  - paragraph [ref=e645]:
+                    - text: In IDF,
+                    - code [ref=e646]: calloc(p)
+                    - text: is equivalent to
+                    - code [ref=e647]: heap_caps_calloc(p, MALLOC_CAP_8BIT)
+                    - text: .
+                  - generic [ref=e648]:
+                    - term [ref=e649]:
+                      - text: Parameters
+                      - generic [ref=e650]: ":"
+                    - definition [ref=e651]:
+                      - list [ref=e652]:
+                        - listitem [ref=e653]:
+                          - paragraph [ref=e654]:
+                            - strong [ref=e655]: "n"
+                            - text: "-- Number of continuing chunks of memory to allocate"
+                        - listitem [ref=e656]:
+                          - paragraph [ref=e657]:
+                            - strong [ref=e658]: size
+                            - text: "-- Size, in bytes, of a chunk of memory to allocate"
+                        - listitem [ref=e659]:
+                          - paragraph [ref=e660]:
+                            - strong [ref=e661]: caps
+                            - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory to be returned"
+                    - term [ref=e662]:
+                      - text: Returns
+                      - generic [ref=e663]: ":"
+                    - definition [ref=e664]:
+                      - paragraph [ref=e665]: A pointer to the memory allocated on success, NULL on failure
+              - generic [ref=e666]:
+                - term [ref=e667]:
+                  - generic [ref=e668]: size_t
+                  - generic [ref=e669]: heap_caps_get_total_size
+                  - text: (
+                  - generic [ref=e671]: uint32_t
+                  - generic [ref=e672]: caps
+                  - text: )
+                  - link "" [ref=e673] [cursor=pointer]:
+                    - /url: "#_CPPv424heap_caps_get_total_size8uint32_t"
+                - definition [ref=e674]:
+                  - paragraph [ref=e675]: Get the total size of all the regions that have the given capabilities.
+                  - paragraph [ref=e676]: This function takes all regions capable of having the given capabilities allocated in them and adds up the total space they have.
+                  - generic [ref=e677]:
+                    - term [ref=e678]:
+                      - text: Parameters
+                      - generic [ref=e679]: ":"
+                    - definition [ref=e680]:
+                      - paragraph [ref=e681]:
+                        - strong [ref=e682]: caps
+                        - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory"
+                    - term [ref=e683]:
+                      - text: Returns
+                      - generic [ref=e684]: ":"
+                    - definition [ref=e685]:
+                      - paragraph [ref=e686]: total size in bytes
+              - generic [ref=e687]:
+                - term [ref=e688]:
+                  - generic [ref=e689]: size_t
+                  - generic [ref=e690]: heap_caps_get_free_size
+                  - text: (
+                  - generic [ref=e692]: uint32_t
+                  - generic [ref=e693]: caps
+                  - text: )
+                  - link "" [ref=e694] [cursor=pointer]:
+                    - /url: "#_CPPv423heap_caps_get_free_size8uint32_t"
+                - definition [ref=e695]:
+                  - paragraph [ref=e696]: Get the total free size of all the regions that have the given capabilities.
+                  - paragraph [ref=e697]: This function takes all regions capable of having the given capabilities allocated in them and adds up the free space they have.
+                  - generic [ref=e698]:
+                    - paragraph [ref=e699]:  Note
+                    - paragraph [ref=e700]: Note that because of heap fragmentation it is probably not possible to allocate a single block of memory of this size. Use heap_caps_get_largest_free_block() for this purpose.
+                  - generic [ref=e701]:
+                    - term [ref=e702]:
+                      - text: Parameters
+                      - generic [ref=e703]: ":"
+                    - definition [ref=e704]:
+                      - paragraph [ref=e705]:
+                        - strong [ref=e706]: caps
+                        - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory"
+                    - term [ref=e707]:
+                      - text: Returns
+                      - generic [ref=e708]: ":"
+                    - definition [ref=e709]:
+                      - paragraph [ref=e710]: Amount of free bytes in the regions
+              - generic [ref=e711]:
+                - term [ref=e712]:
+                  - generic [ref=e713]: size_t
+                  - generic [ref=e714]: heap_caps_get_minimum_free_size
+                  - text: (
+                  - generic [ref=e716]: uint32_t
+                  - generic [ref=e717]: caps
+                  - text: )
+                  - link "" [ref=e718] [cursor=pointer]:
+                    - /url: "#_CPPv431heap_caps_get_minimum_free_size8uint32_t"
+                - definition [ref=e719]:
+                  - paragraph [ref=e720]: Get the total minimum free memory of all regions with the given capabilities.
+                  - paragraph [ref=e721]: This adds all the low watermarks of the regions capable of delivering the memory with the given capabilities.
+                  - generic [ref=e722]:
+                    - paragraph [ref=e723]:  Note
+                    - paragraph [ref=e724]: Note the result may be less than the global all-time minimum available heap of this kind, as "low watermarks" are tracked per-region. Individual regions' heaps may have reached their "low watermarks" at different points in time. However, this result still gives a "worst case" indication for all-time minimum free heap.
+                  - generic [ref=e725]:
+                    - paragraph [ref=e726]:  Note
+                    - paragraph [ref=e727]: Heaps added at runtime using heap_caps_add_region_with_caps() (i.e., from app_main onwards) are not taken into account in the minimum free size calculation.
+                  - generic [ref=e728]:
+                    - term [ref=e729]:
+                      - text: Parameters
+                      - generic [ref=e730]: ":"
+                    - definition [ref=e731]:
+                      - paragraph [ref=e732]:
+                        - strong [ref=e733]: caps
+                        - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory"
+                    - term [ref=e734]:
+                      - text: Returns
+                      - generic [ref=e735]: ":"
+                    - definition [ref=e736]:
+                      - paragraph [ref=e737]: Amount of free bytes in the regions
+              - generic [ref=e738]:
+                - term [ref=e739]:
+                  - generic [ref=e740]: size_t
+                  - generic [ref=e741]: heap_caps_get_largest_free_block
+                  - text: (
+                  - generic [ref=e743]: uint32_t
+                  - generic [ref=e744]: caps
+                  - text: )
+                  - link "" [ref=e745] [cursor=pointer]:
+                    - /url: "#_CPPv432heap_caps_get_largest_free_block8uint32_t"
+                - definition [ref=e746]:
+                  - paragraph [ref=e747]: Get the largest free block of memory able to be allocated with the given capabilities.
+                  - paragraph [ref=e748]:
+                    - text: Returns the largest value of
+                    - code [ref=e749]: s
+                    - text: for which
+                    - code [ref=e750]: heap_caps_malloc(s, caps)
+                    - text: will succeed.
+                  - generic [ref=e751]:
+                    - term [ref=e752]:
+                      - text: Parameters
+                      - generic [ref=e753]: ":"
+                    - definition [ref=e754]:
+                      - paragraph [ref=e755]:
+                        - strong [ref=e756]: caps
+                        - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory"
+                    - term [ref=e757]:
+                      - text: Returns
+                      - generic [ref=e758]: ":"
+                    - definition [ref=e759]:
+                      - paragraph [ref=e760]: Size of the largest free block in bytes.
+              - generic [ref=e761]:
+                - term [ref=e762]:
+                  - link "esp_err_t" [ref=e763] [cursor=pointer]:
+                    - /url: esp_err.html#_CPPv49esp_err_t
+                  - generic [ref=e765]: heap_caps_monitor_local_minimum_free_size_start
+                  - text: (
+                  - generic [ref=e767]: void
+                  - text: )
+                  - link "" [ref=e768] [cursor=pointer]:
+                    - /url: "#_CPPv447heap_caps_monitor_local_minimum_free_size_startv"
+                - definition [ref=e769]:
+                  - paragraph [ref=e770]: Start monitoring the value of minimum_free_bytes from the moment this function is called instead of from startup.
+                  - generic [ref=e771]:
+                    - paragraph [ref=e772]:  Note
+                    - paragraph [ref=e773]: This allows to detect local lows of the minimum_free_bytes value that wouldn't be detected otherwise.
+                  - generic [ref=e774]:
+                    - term [ref=e775]:
+                      - text: Returns
+                      - generic [ref=e776]: ":"
+                    - definition [ref=e777]:
+                      - paragraph [ref=e778]: esp_err_t ESP_OK if the function executed properly ESP_FAIL if called when monitoring already active
+              - generic [ref=e779]:
+                - term [ref=e780]:
+                  - link "esp_err_t" [ref=e781] [cursor=pointer]:
+                    - /url: esp_err.html#_CPPv49esp_err_t
+                  - generic [ref=e783]: heap_caps_monitor_local_minimum_free_size_stop
+                  - text: (
+                  - generic [ref=e785]: void
+                  - text: )
+                  - link "" [ref=e786] [cursor=pointer]:
+                    - /url: "#_CPPv446heap_caps_monitor_local_minimum_free_size_stopv"
+                - definition [ref=e787]:
+                  - paragraph [ref=e788]: Stop monitoring the value of minimum_free_bytes. After this call the minimum_free_bytes value calculated from startup will be returned in heap_caps_get_info and heap_caps_get_minimum_free_size.
+                  - generic [ref=e789]:
+                    - term [ref=e790]:
+                      - text: Returns
+                      - generic [ref=e791]: ":"
+                    - definition [ref=e792]:
+                      - paragraph [ref=e793]: esp_err_t ESP_OK if the function executed properly ESP_FAIL if called when monitoring not active
+              - generic [ref=e794]:
+                - term [ref=e795]:
+                  - generic [ref=e796]: void
+                  - generic [ref=e797]: heap_caps_get_info
+                  - text: (
+                  - link "multi_heap_info_t" [ref=e799] [cursor=pointer]:
+                    - /url: "#_CPPv417multi_heap_info_t"
+                  - generic [ref=e801]: "*"
+                  - generic [ref=e802]: info
+                  - text: ","
+                  - generic [ref=e803]: uint32_t
+                  - generic [ref=e804]: caps
+                  - text: )
+                  - link "" [ref=e805] [cursor=pointer]:
+                    - /url: "#_CPPv418heap_caps_get_infoP17multi_heap_info_t8uint32_t"
+                - definition [ref=e806]:
+                  - paragraph [ref=e807]: Get heap info for all regions with the given capabilities.
+                  - paragraph [ref=e808]:
+                    - text: Calls multi_heap_info() on all heaps which share the given capabilities. The information returned is an aggregate across all matching heaps. The meanings of fields are the same as defined for
+                    - link "multi_heap_info_t" [ref=e809] [cursor=pointer]:
+                      - /url: "#structmulti__heap__info__t"
+                    - text: ", except that"
+                    - code [ref=e810]: minimum_free_bytes
+                    - text: has the same caveats described in heap_caps_get_minimum_free_size().
+                  - generic [ref=e811]:
+                    - term [ref=e812]:
+                      - text: Parameters
+                      - generic [ref=e813]: ":"
+                    - definition [ref=e814]:
+                      - list [ref=e815]:
+                        - listitem [ref=e816]:
+                          - paragraph [ref=e817]:
+                            - strong [ref=e818]: info
+                            - text: "-- Pointer to a structure which will be filled with relevant heap metadata."
+                        - listitem [ref=e819]:
+                          - paragraph [ref=e820]:
+                            - strong [ref=e821]: caps
+                            - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory"
+              - generic [ref=e822]:
+                - term [ref=e823]:
+                  - generic [ref=e824]: void
+                  - generic [ref=e825]: heap_caps_print_heap_info
+                  - text: (
+                  - generic [ref=e827]: uint32_t
+                  - generic [ref=e828]: caps
+                  - text: )
+                  - link "" [ref=e829] [cursor=pointer]:
+                    - /url: "#_CPPv425heap_caps_print_heap_info8uint32_t"
+                - definition [ref=e830]:
+                  - paragraph [ref=e831]: Print a summary of all memory with the given capabilities.
+                  - paragraph [ref=e832]: Calls multi_heap_info on all heaps which share the given capabilities, and prints a two-line summary for each, then a total summary.
+                  - generic [ref=e833]:
+                    - term [ref=e834]:
+                      - text: Parameters
+                      - generic [ref=e835]: ":"
+                    - definition [ref=e836]:
+                      - paragraph [ref=e837]:
+                        - strong [ref=e838]: caps
+                        - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory"
+              - generic [ref=e839]:
+                - term [ref=e840]:
+                  - generic [ref=e841]: bool
+                  - generic [ref=e842]: heap_caps_check_integrity_all
+                  - text: (
+                  - generic [ref=e844]: bool
+                  - generic [ref=e845]: print_errors
+                  - text: )
+                  - link "" [ref=e846] [cursor=pointer]:
+                    - /url: "#_CPPv429heap_caps_check_integrity_allb"
+                - definition [ref=e847]:
+                  - paragraph [ref=e848]: Check integrity of all heap memory in the system.
+                  - paragraph [ref=e849]: Calls multi_heap_check on all heaps. Optionally print errors if heaps are corrupt.
+                  - paragraph [ref=e850]: Calling this function is equivalent to calling heap_caps_check_integrity with the caps argument set to MALLOC_CAP_INVALID.
+                  - generic [ref=e851]:
+                    - paragraph [ref=e852]:  Note
+                    - paragraph [ref=e853]:
+                      - text: Please increase the value of
+                      - code [ref=e854]: CONFIG_ESP_INT_WDT_TIMEOUT_MS
+                      - text: when using this API with PSRAM enabled.
+                  - generic [ref=e855]:
+                    - term [ref=e856]:
+                      - text: Parameters
+                      - generic [ref=e857]: ":"
+                    - definition [ref=e858]:
+                      - paragraph [ref=e859]:
+                        - strong [ref=e860]: print_errors
+                        - text: "-- Print specific errors if heap corruption is found."
+                    - term [ref=e861]:
+                      - text: Returns
+                      - generic [ref=e862]: ":"
+                    - definition [ref=e863]:
+                      - paragraph [ref=e864]: True if all heaps are valid, False if at least one heap is corrupt.
+              - generic [ref=e865]:
+                - term [ref=e866]:
+                  - generic [ref=e867]: bool
+                  - generic [ref=e868]: heap_caps_check_integrity
+                  - text: (
+                  - generic [ref=e870]: uint32_t
+                  - generic [ref=e871]: caps
+                  - text: ","
+                  - generic [ref=e872]: bool
+                  - generic [ref=e873]: print_errors
+                  - text: )
+                  - link "" [ref=e874] [cursor=pointer]:
+                    - /url: "#_CPPv425heap_caps_check_integrity8uint32_tb"
+                - definition [ref=e875]:
+                  - paragraph [ref=e876]: Check integrity of all heaps with the given capabilities.
+                  - paragraph [ref=e877]: Calls multi_heap_check on all heaps which share the given capabilities. Optionally print errors if the heaps are corrupt.
+                  - paragraph [ref=e878]: See also heap_caps_check_integrity_all to check all heap memory in the system and heap_caps_check_integrity_addr to check memory around a single address.
+                  - generic [ref=e879]:
+                    - paragraph [ref=e880]:  Note
+                    - paragraph [ref=e881]:
+                      - text: Please increase the value of
+                      - code [ref=e882]: CONFIG_ESP_INT_WDT_TIMEOUT_MS
+                      - text: when using this API with PSRAM capability flag.
+                  - generic [ref=e883]:
+                    - term [ref=e884]:
+                      - text: Parameters
+                      - generic [ref=e885]: ":"
+                    - definition [ref=e886]:
+                      - list [ref=e887]:
+                        - listitem [ref=e888]:
+                          - paragraph [ref=e889]:
+                            - strong [ref=e890]: caps
+                            - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory"
+                        - listitem [ref=e891]:
+                          - paragraph [ref=e892]:
+                            - strong [ref=e893]: print_errors
+                            - text: "-- Print specific errors if heap corruption is found."
+                    - term [ref=e894]:
+                      - text: Returns
+                      - generic [ref=e895]: ":"
+                    - definition [ref=e896]:
+                      - paragraph [ref=e897]: True if all heaps are valid, False if at least one heap is corrupt.
+              - generic [ref=e898]:
+                - term [ref=e899]:
+                  - generic [ref=e900]: bool
+                  - generic [ref=e901]: heap_caps_check_integrity_addr
+                  - text: (
+                  - generic [ref=e903]: intptr_t
+                  - generic [ref=e904]: addr
+                  - text: ","
+                  - generic [ref=e905]: bool
+                  - generic [ref=e906]: print_errors
+                  - text: )
+                  - link "" [ref=e907] [cursor=pointer]:
+                    - /url: "#_CPPv430heap_caps_check_integrity_addr8intptr_tb"
+                - definition [ref=e908]:
+                  - paragraph [ref=e909]: Check integrity of heap memory around a given address.
+                  - paragraph [ref=e910]: This function can be used to check the integrity of a single region of heap memory, which contains the given address.
+                  - paragraph [ref=e911]: This can be useful if debugging heap integrity for corruption at a known address, as it has a lower overhead than checking all heap regions. Note that if the corrupt address moves around between runs (due to timing or other factors) then this approach won't work, and you should call heap_caps_check_integrity or heap_caps_check_integrity_all instead.
+                  - generic [ref=e912]:
+                    - paragraph [ref=e913]:  Note
+                    - paragraph [ref=e914]: The entire heap region around the address is checked, not only the adjacent heap blocks.
+                  - generic [ref=e915]:
+                    - term [ref=e916]:
+                      - text: Parameters
+                      - generic [ref=e917]: ":"
+                    - definition [ref=e918]:
+                      - list [ref=e919]:
+                        - listitem [ref=e920]:
+                          - paragraph [ref=e921]:
+                            - strong [ref=e922]: addr
+                            - text: "-- Address in memory. Check for corruption in region containing this address."
+                        - listitem [ref=e923]:
+                          - paragraph [ref=e924]:
+                            - strong [ref=e925]: print_errors
+                            - text: "-- Print specific errors if heap corruption is found."
+                    - term [ref=e926]:
+                      - text: Returns
+                      - generic [ref=e927]: ":"
+                    - definition [ref=e928]:
+                      - paragraph [ref=e929]: True if the heap containing the specified address is valid, False if at least one heap is corrupt or the address doesn't belong to a heap region.
+              - generic [ref=e930]:
+                - term [ref=e931]:
+                  - generic [ref=e932]: void
+                  - generic [ref=e933]: heap_caps_malloc_extmem_enable
+                  - text: (
+                  - generic [ref=e935]: size_t
+                  - generic [ref=e936]: limit
+                  - text: )
+                  - link "" [ref=e937] [cursor=pointer]:
+                    - /url: "#_CPPv430heap_caps_malloc_extmem_enable6size_t"
+                - definition [ref=e938]:
+                  - paragraph [ref=e939]: Enable malloc() in external memory and set limit below which malloc() attempts are placed in internal memory.
+                  - paragraph [ref=e940]: When external memory is in use, the allocation strategy is to initially try to satisfy smaller allocation requests with internal memory and larger requests with external memory. This sets the limit between the two, as well as generally enabling allocation in external memory.
+                  - generic [ref=e941]:
+                    - term [ref=e942]:
+                      - text: Parameters
+                      - generic [ref=e943]: ":"
+                    - definition [ref=e944]:
+                      - paragraph [ref=e945]:
+                        - strong [ref=e946]: limit
+                        - text: "-- Limit, in bytes."
+              - generic [ref=e947]:
+                - term [ref=e948]:
+                  - generic [ref=e949]: void
+                  - generic [ref=e950]: "*"
+                  - generic [ref=e951]: heap_caps_malloc_prefer
+                  - text: (
+                  - generic [ref=e953]: size_t
+                  - generic [ref=e954]: size
+                  - text: ","
+                  - generic [ref=e955]: size_t
+                  - generic [ref=e956]: num
+                  - text: ","
+                  - generic [ref=e957]: ...
+                  - text: )
+                  - link "" [ref=e958] [cursor=pointer]:
+                    - /url: "#_CPPv423heap_caps_malloc_prefer6size_t6size_tz"
+                - definition [ref=e959]:
+                  - paragraph [ref=e960]: Allocate a chunk of memory as preference in decreasing order.
+                  - paragraph
+                  - generic [ref=e961]:
+                    - term [ref=e962]:
+                      - strong [ref=e963]: Attention
+                    - definition [ref=e964]:
+                      - paragraph [ref=e965]: The variable parameters are bitwise OR of MALLOC_CAP_* flags indicating the type of memory. This API prefers to allocate memory with the first parameter. If failed, allocate memory with the next parameter. It will try in this order until allocating a chunk of memory successfully or fail to allocate memories with any of the parameters.
+                  - paragraph
+                  - generic [ref=e966]:
+                    - term [ref=e967]:
+                      - text: Parameters
+                      - generic [ref=e968]: ":"
+                    - definition [ref=e969]:
+                      - list [ref=e970]:
+                        - listitem [ref=e971]:
+                          - paragraph [ref=e972]:
+                            - strong [ref=e973]: size
+                            - text: "-- Size, in bytes, of the amount of memory to allocate"
+                        - listitem [ref=e974]:
+                          - paragraph [ref=e975]:
+                            - strong [ref=e976]: num
+                            - text: "-- Number of variable parameters"
+                    - term [ref=e977]:
+                      - text: Returns
+                      - generic [ref=e978]: ":"
+                    - definition [ref=e979]:
+                      - paragraph [ref=e980]: A pointer to the memory allocated on success, NULL on failure
+              - generic [ref=e981]:
+                - term [ref=e982]:
+                  - generic [ref=e983]: void
+                  - generic [ref=e984]: "*"
+                  - generic [ref=e985]: heap_caps_realloc_prefer
+                  - text: (
+                  - generic [ref=e987]: void
+                  - generic [ref=e988]: "*"
+                  - generic [ref=e989]: ptr
+                  - text: ","
+                  - generic [ref=e990]: size_t
+                  - generic [ref=e991]: size
+                  - text: ","
+                  - generic [ref=e992]: size_t
+                  - generic [ref=e993]: num
+                  - text: ","
+                  - generic [ref=e994]: ...
+                  - text: )
+                  - link "" [ref=e995] [cursor=pointer]:
+                    - /url: "#_CPPv424heap_caps_realloc_preferPv6size_t6size_tz"
+                - definition [ref=e996]:
+                  - paragraph [ref=e997]: Reallocate a chunk of memory as preference in decreasing order.
+                  - generic [ref=e998]:
+                    - term [ref=e999]:
+                      - text: Parameters
+                      - generic [ref=e1000]: ":"
+                    - definition [ref=e1001]:
+                      - list [ref=e1002]:
+                        - listitem [ref=e1003]:
+                          - paragraph [ref=e1004]:
+                            - strong [ref=e1005]: ptr
+                            - text: "-- Pointer to previously allocated memory, or NULL for a new allocation."
+                        - listitem [ref=e1006]:
+                          - paragraph [ref=e1007]:
+                            - strong [ref=e1008]: size
+                            - text: "-- Size of the new buffer requested, or 0 to free the buffer."
+                        - listitem [ref=e1009]:
+                          - paragraph [ref=e1010]:
+                            - strong [ref=e1011]: num
+                            - text: "-- Number of variable parameters"
+                    - term [ref=e1012]:
+                      - text: Returns
+                      - generic [ref=e1013]: ":"
+                    - definition [ref=e1014]:
+                      - paragraph [ref=e1015]: Pointer to a new buffer of size 'size', or NULL if allocation failed.
+              - generic [ref=e1016]:
+                - term [ref=e1017]:
+                  - generic [ref=e1018]: void
+                  - generic [ref=e1019]: "*"
+                  - generic [ref=e1020]: heap_caps_calloc_prefer
+                  - text: (
+                  - generic [ref=e1022]: size_t
+                  - generic [ref=e1023]: "n"
+                  - text: ","
+                  - generic [ref=e1024]: size_t
+                  - generic [ref=e1025]: size
+                  - text: ","
+                  - generic [ref=e1026]: size_t
+                  - generic [ref=e1027]: num
+                  - text: ","
+                  - generic [ref=e1028]: ...
+                  - text: )
+                  - link "" [ref=e1029] [cursor=pointer]:
+                    - /url: "#_CPPv423heap_caps_calloc_prefer6size_t6size_t6size_tz"
+                - definition [ref=e1030]:
+                  - paragraph [ref=e1031]: Allocate a chunk of memory as preference in decreasing order.
+                  - generic [ref=e1032]:
+                    - term [ref=e1033]:
+                      - text: Parameters
+                      - generic [ref=e1034]: ":"
+                    - definition [ref=e1035]:
+                      - list [ref=e1036]:
+                        - listitem [ref=e1037]:
+                          - paragraph [ref=e1038]:
+                            - strong [ref=e1039]: "n"
+                            - text: "-- Number of continuing chunks of memory to allocate"
+                        - listitem [ref=e1040]:
+                          - paragraph [ref=e1041]:
+                            - strong [ref=e1042]: size
+                            - text: "-- Size, in bytes, of a chunk of memory to allocate"
+                        - listitem [ref=e1043]:
+                          - paragraph [ref=e1044]:
+                            - strong [ref=e1045]: num
+                            - text: "-- Number of variable parameters"
+                    - term [ref=e1046]:
+                      - text: Returns
+                      - generic [ref=e1047]: ":"
+                    - definition [ref=e1048]:
+                      - paragraph [ref=e1049]: A pointer to the memory allocated on success, NULL on failure
+              - generic [ref=e1050]:
+                - term [ref=e1051]:
+                  - generic [ref=e1052]: void
+                  - generic [ref=e1053]: heap_caps_dump
+                  - text: (
+                  - generic [ref=e1055]: uint32_t
+                  - generic [ref=e1056]: caps
+                  - text: )
+                  - link "" [ref=e1057] [cursor=pointer]:
+                    - /url: "#_CPPv414heap_caps_dump8uint32_t"
+                - definition [ref=e1058]:
+                  - paragraph [ref=e1059]: Dump the full structure of all heaps with matching capabilities.
+                  - paragraph [ref=e1060]: "Prints a large amount of output to serial (because of locking limitations, the output bypasses stdout/stderr). For each (variable sized) block in each matching heap, the following output is printed on a single line:"
+                  - paragraph
+                  - list [ref=e1061]:
+                    - listitem [ref=e1062]:
+                      - paragraph [ref=e1063]: Block address (the data buffer returned by malloc is 4 bytes after this if heap debugging is set to Basic, or 8 bytes otherwise).
+                    - listitem [ref=e1064]:
+                      - paragraph [ref=e1065]: Data size (the data size may be larger than the size requested by malloc, either due to heap fragmentation or because of heap debugging level).
+                    - listitem [ref=e1066]:
+                      - paragraph [ref=e1067]: Address of next block in the heap.
+                    - listitem [ref=e1068]:
+                      - paragraph [ref=e1069]: If the block is free, the address of the next free block is also printed.
+                  - paragraph
+                  - generic [ref=e1070]:
+                    - term [ref=e1071]:
+                      - text: Parameters
+                      - generic [ref=e1072]: ":"
+                    - definition [ref=e1073]:
+                      - paragraph [ref=e1074]:
+                        - strong [ref=e1075]: caps
+                        - text: "-- Bitwise OR of MALLOC_CAP_* flags indicating the type of memory"
+              - generic [ref=e1076]:
+                - term [ref=e1077]:
+                  - generic [ref=e1078]: void
+                  - generic [ref=e1079]: heap_caps_dump_all
+                  - text: (
+                  - generic [ref=e1081]: void
+                  - text: )
+                  - link "" [ref=e1082] [cursor=pointer]:
+                    - /url: "#_CPPv418heap_caps_dump_allv"
+                - definition [ref=e1083]:
+                  - paragraph [ref=e1084]: Dump the full structure of all heaps.
+                  - paragraph [ref=e1085]: Covers all registered heaps. Prints a large amount of output to serial.
+                  - paragraph [ref=e1086]: Output is the same as for heap_caps_dump.
+              - generic [ref=e1087]:
+                - term [ref=e1088]:
+                  - generic [ref=e1089]: size_t
+                  - generic [ref=e1090]: heap_caps_get_allocated_size
+                  - text: (
+                  - generic [ref=e1092]: void
+                  - generic [ref=e1093]: "*"
+                  - generic [ref=e1094]: ptr
+                  - text: )
+                  - link "" [ref=e1095] [cursor=pointer]:
+                    - /url: "#_CPPv428heap_caps_get_allocated_sizePv"
+                - definition [ref=e1096]:
+                  - paragraph [ref=e1097]: Return the size that a particular pointer was allocated with.
+                  - generic [ref=e1098]:
+                    - paragraph [ref=e1099]:  Note
+                    - paragraph [ref=e1100]: The app will crash with an assertion failure if the pointer is not valid.
+                  - generic [ref=e1101]:
+                    - term [ref=e1102]:
+                      - text: Parameters
+                      - generic [ref=e1103]: ":"
+                    - definition [ref=e1104]:
+                      - paragraph [ref=e1105]:
+                        - strong [ref=e1106]: ptr
+                        - text: "-- Pointer to currently allocated heap memory. Must be a pointer value previously returned by heap_caps_malloc, malloc, calloc, etc. and not yet freed."
+                    - term [ref=e1107]:
+                      - text: Returns
+                      - generic [ref=e1108]: ":"
+                    - definition [ref=e1109]:
+                      - paragraph [ref=e1110]: Size of the memory allocated at this block.
+              - generic [ref=e1111]:
+                - term [ref=e1112]:
+                  - generic [ref=e1113]: size_t
+                  - generic [ref=e1114]: heap_caps_get_containing_block_size
+                  - text: (
+                  - generic [ref=e1116]: void
+                  - generic [ref=e1117]: "*"
+                  - generic [ref=e1118]: ptr
+                  - text: )
+                  - link "" [ref=e1119] [cursor=pointer]:
+                    - /url: "#_CPPv435heap_caps_get_containing_block_sizePv"
+                - definition [ref=e1120]:
+                  - paragraph [ref=e1121]: Return the size of the block containing the pointer passed as parameter.
+                  - generic [ref=e1122]:
+                    - paragraph [ref=e1123]:  Note
+                    - paragraph [ref=e1124]: The app will crash with an assertion failure if the pointer is invalid.
+                  - generic [ref=e1125]:
+                    - term [ref=e1126]:
+                      - text: Parameters
+                      - generic [ref=e1127]: ":"
+                    - definition [ref=e1128]:
+                      - paragraph [ref=e1129]:
+                        - strong [ref=e1130]: ptr
+                        - text: "-- Pointer to currently allocated heap memory. The pointer value must be within the allocated memory and the memory must not be freed."
+                    - term [ref=e1131]:
+                      - text: Returns
+                      - generic [ref=e1132]: ":"
+                    - definition [ref=e1133]:
+                      - paragraph [ref=e1134]: Size of the containing block allocated.
+              - generic [ref=e1135]:
+                - term [ref=e1136]:
+                  - generic [ref=e1137]: void
+                  - generic [ref=e1138]: heap_caps_walk
+                  - text: (
+                  - generic [ref=e1140]: uint32_t
+                  - generic [ref=e1141]: caps
+                  - text: ","
+                  - link "heap_caps_walker_cb_t" [ref=e1142] [cursor=pointer]:
+                    - /url: "#_CPPv421heap_caps_walker_cb_t"
+                  - generic [ref=e1144]: walker_func
+                  - text: ","
+                  - generic [ref=e1145]: void
+                  - generic [ref=e1146]: "*"
+                  - generic [ref=e1147]: user_data
+                  - text: )
+                  - link "" [ref=e1148] [cursor=pointer]:
+                    - /url: "#_CPPv414heap_caps_walk8uint32_t21heap_caps_walker_cb_tPv"
+                - definition [ref=e1149]:
+                  - paragraph [ref=e1150]: Function called to walk through the heaps with the given set of capabilities.
+                  - generic [ref=e1151]:
+                    - term [ref=e1152]:
+                      - text: Parameters
+                      - generic [ref=e1153]: ":"
+                    - definition [ref=e1154]:
+                      - list [ref=e1155]:
+                        - listitem [ref=e1156]:
+                          - paragraph [ref=e1157]:
+                            - strong [ref=e1158]: caps
+                            - text: "-- The set of capabilities assigned to the heaps to walk through"
+                        - listitem [ref=e1159]:
+                          - paragraph [ref=e1160]:
+                            - strong [ref=e1161]: walker_func
+                            - text: "-- Callback called for each block of the heaps being traversed"
+                        - listitem [ref=e1162]:
+                          - paragraph [ref=e1163]:
+                            - strong [ref=e1164]: user_data
+                            - text: "-- Opaque pointer to user defined data"
+              - generic [ref=e1165]:
+                - term [ref=e1166]:
+                  - generic [ref=e1167]: void
+                  - generic [ref=e1168]: heap_caps_walk_all
+                  - text: (
+                  - link "heap_caps_walker_cb_t" [ref=e1170] [cursor=pointer]:
+                    - /url: "#_CPPv421heap_caps_walker_cb_t"
+                  - generic [ref=e1172]: walker_func
+                  - text: ","
+                  - generic [ref=e1173]: void
+                  - generic [ref=e1174]: "*"
+                  - generic [ref=e1175]: user_data
+                  - text: )
+                  - link "" [ref=e1176] [cursor=pointer]:
+                    - /url: "#_CPPv418heap_caps_walk_all21heap_caps_walker_cb_tPv"
+                - definition [ref=e1177]:
+                  - paragraph [ref=e1178]: Function called to walk through all heaps defined by the heap component.
+                  - generic [ref=e1179]:
+                    - term [ref=e1180]:
+                      - text: Parameters
+                      - generic [ref=e1181]: ":"
+                    - definition [ref=e1182]:
+                      - list [ref=e1183]:
+                        - listitem [ref=e1184]:
+                          - paragraph [ref=e1185]:
+                            - strong [ref=e1186]: walker_func
+                            - text: "-- Callback called for each block of the heaps being traversed"
+                        - listitem [ref=e1187]:
+                          - paragraph [ref=e1188]:
+                            - strong [ref=e1189]: user_data
+                            - text: "-- Opaque pointer to user defined data"
+            - generic [ref=e1190]:
+              - heading [level=3] [ref=e1191]:
+                - text: Structures
+                - link "" [ref=e1192] [cursor=pointer]:
+                  - /url: "#structures"
+              - generic [ref=e1193]:
+                - term [ref=e1194]:
+                  - generic [ref=e1195]: struct
+                  - generic [ref=e1196]: walker_heap_info
+                  - link "" [ref=e1198] [cursor=pointer]:
+                    - /url: "#_CPPv416walker_heap_info"
+                - definition [ref=e1199]:
+                  - paragraph [ref=e1200]: Structure used to store heap related data passed to the walker callback function.
+                  - generic [ref=e1201]:
+                    - paragraph [ref=e1202]: Public Members
+                    - generic [ref=e1203]:
+                      - term [ref=e1204]:
+                        - generic [ref=e1205]: intptr_t
+                        - generic [ref=e1206]: start
+                        - link "" [ref=e1208] [cursor=pointer]:
+                          - /url: "#_CPPv4N16walker_heap_info5startE"
+                      - definition [ref=e1209]:
+                        - paragraph [ref=e1210]: Start address of the heap in which the block is located.
+                    - generic [ref=e1211]:
+                      - term [ref=e1212]:
+                        - generic [ref=e1213]: intptr_t
+                        - generic [ref=e1214]: end
+                        - link "" [ref=e1216] [cursor=pointer]:
+                          - /url: "#_CPPv4N16walker_heap_info3endE"
+                      - definition [ref=e1217]:
+                        - paragraph [ref=e1218]: End address of the heap in which the block is located.
+              - generic [ref=e1219]:
+                - term [ref=e1220]:
+                  - generic [ref=e1221]: struct
+                  - generic [ref=e1222]: walker_block_info
+                  - link "" [ref=e1224] [cursor=pointer]:
+                    - /url: "#_CPPv417walker_block_info"
+                - definition [ref=e1225]:
+                  - paragraph [ref=e1226]: Structure used to store block related data passed to the walker callback function.
+                  - generic [ref=e1227]:
+                    - paragraph [ref=e1228]: Public Members
+                    - generic [ref=e1229]:
+                      - term [ref=e1230]:
+                        - generic [ref=e1231]: void
+                        - generic [ref=e1232]: "*"
+                        - generic [ref=e1233]: ptr
+                        - link "" [ref=e1235] [cursor=pointer]:
+                          - /url: "#_CPPv4N17walker_block_info3ptrE"
+                      - definition [ref=e1236]:
+                        - paragraph [ref=e1237]: Pointer to the block data.
+                    - generic [ref=e1238]:
+                      - term [ref=e1239]:
+                        - generic [ref=e1240]: size_t
+                        - generic [ref=e1241]: size
+                        - link "" [ref=e1243] [cursor=pointer]:
+                          - /url: "#_CPPv4N17walker_block_info4sizeE"
+                      - definition [ref=e1244]:
+                        - paragraph [ref=e1245]: The size of the block.
+                    - generic [ref=e1246]:
+                      - term [ref=e1247]:
+                        - generic [ref=e1248]: bool
+                        - generic [ref=e1249]: used
+                        - link "" [ref=e1251] [cursor=pointer]:
+                          - /url: "#_CPPv4N17walker_block_info4usedE"
+                      - definition [ref=e1252]:
+                        - paragraph [ref=e1253]: "Block status. True: used, False: free."
+            - generic [ref=e1254]:
+              - heading [level=3] [ref=e1255]:
+                - text: Macros
+                - link "" [ref=e1256] [cursor=pointer]:
+                  - /url: "#macros"
+              - generic [ref=e1257]:
+                - term [ref=e1258]:
+                  - generic [ref=e1259]: HEAP_IRAM_ATTR
+                  - link "" [ref=e1261] [cursor=pointer]:
+                    - /url: "#c.HEAP_IRAM_ATTR"
+                - definition
+              - generic [ref=e1262]:
+                - term [ref=e1263]:
+                  - generic [ref=e1264]: MALLOC_CAP_32BIT
+                  - link "" [ref=e1266] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_32BIT"
+                - definition [ref=e1267]:
+                  - paragraph [ref=e1268]: Flags to indicate the capabilities of the various memory systems.
+                  - paragraph [ref=e1269]: Memory must allow for aligned 32-bit data accesses
+              - generic [ref=e1270]:
+                - term [ref=e1271]:
+                  - generic [ref=e1272]: MALLOC_CAP_8BIT
+                  - link "" [ref=e1274] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_8BIT"
+                - definition [ref=e1275]:
+                  - paragraph [ref=e1276]: Memory must allow for 8/16/...-bit data accesses.
+              - generic [ref=e1277]:
+                - term [ref=e1278]:
+                  - generic [ref=e1279]: MALLOC_CAP_DMA
+                  - link "" [ref=e1281] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_DMA"
+                - definition [ref=e1282]:
+                  - paragraph [ref=e1283]: Memory must be able to accessed by DMA.
+              - generic [ref=e1284]:
+                - term [ref=e1285]:
+                  - generic [ref=e1286]: MALLOC_CAP_PID2
+                  - link "" [ref=e1288] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_PID2"
+                - definition [ref=e1289]:
+                  - paragraph [ref=e1290]: Memory must be mapped to PID2 memory space (PIDs are not currently used)
+              - generic [ref=e1291]:
+                - term [ref=e1292]:
+                  - generic [ref=e1293]: MALLOC_CAP_PID3
+                  - link "" [ref=e1295] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_PID3"
+                - definition [ref=e1296]:
+                  - paragraph [ref=e1297]: Memory must be mapped to PID3 memory space (PIDs are not currently used)
+              - generic [ref=e1298]:
+                - term [ref=e1299]:
+                  - generic [ref=e1300]: MALLOC_CAP_PID4
+                  - link "" [ref=e1302] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_PID4"
+                - definition [ref=e1303]:
+                  - paragraph [ref=e1304]: Memory must be mapped to PID4 memory space (PIDs are not currently used)
+              - generic [ref=e1305]:
+                - term [ref=e1306]:
+                  - generic [ref=e1307]: MALLOC_CAP_PID5
+                  - link "" [ref=e1309] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_PID5"
+                - definition [ref=e1310]:
+                  - paragraph [ref=e1311]: Memory must be mapped to PID5 memory space (PIDs are not currently used)
+              - generic [ref=e1312]:
+                - term [ref=e1313]:
+                  - generic [ref=e1314]: MALLOC_CAP_PID6
+                  - link "" [ref=e1316] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_PID6"
+                - definition [ref=e1317]:
+                  - paragraph [ref=e1318]: Memory must be mapped to PID6 memory space (PIDs are not currently used)
+              - generic [ref=e1319]:
+                - term [ref=e1320]:
+                  - generic [ref=e1321]: MALLOC_CAP_PID7
+                  - link "" [ref=e1323] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_PID7"
+                - definition [ref=e1324]:
+                  - paragraph [ref=e1325]: Memory must be mapped to PID7 memory space (PIDs are not currently used)
+              - generic [ref=e1326]:
+                - term [ref=e1327]:
+                  - generic [ref=e1328]: MALLOC_CAP_SPIRAM
+                  - link "" [ref=e1330] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_SPIRAM"
+                - definition [ref=e1331]:
+                  - paragraph [ref=e1332]: Memory must be in SPI RAM.
+              - generic [ref=e1333]:
+                - term [ref=e1334]:
+                  - generic [ref=e1335]: MALLOC_CAP_INTERNAL
+                  - link "" [ref=e1337] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_INTERNAL"
+                - definition [ref=e1338]:
+                  - paragraph [ref=e1339]: Memory must be internal; specifically it should not disappear when flash/spiram cache is switched off.
+              - generic [ref=e1340]:
+                - term [ref=e1341]:
+                  - generic [ref=e1342]: MALLOC_CAP_DEFAULT
+                  - link "" [ref=e1344] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_DEFAULT"
+                - definition [ref=e1345]:
+                  - paragraph [ref=e1346]: Memory can be returned in a non-capability-specific memory allocation (e.g. malloc(), calloc()) call.
+              - generic [ref=e1347]:
+                - term [ref=e1348]:
+                  - generic [ref=e1349]: MALLOC_CAP_IRAM_8BIT
+                  - link "" [ref=e1351] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_IRAM_8BIT"
+                - definition [ref=e1352]:
+                  - paragraph [ref=e1353]: Memory must be in IRAM and allow unaligned access.
+              - generic [ref=e1354]:
+                - term [ref=e1355]:
+                  - generic [ref=e1356]: MALLOC_CAP_RETENTION
+                  - link "" [ref=e1358] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_RETENTION"
+                - definition [ref=e1359]:
+                  - paragraph [ref=e1360]: Memory must be able to accessed by retention DMA.
+              - generic [ref=e1361]:
+                - term [ref=e1362]:
+                  - generic [ref=e1363]: MALLOC_CAP_RTCRAM
+                  - link "" [ref=e1365] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_RTCRAM"
+                - definition [ref=e1366]:
+                  - paragraph [ref=e1367]: Memory must be in RTC fast memory.
+              - generic [ref=e1368]:
+                - term [ref=e1369]:
+                  - generic [ref=e1370]: MALLOC_CAP_SPM
+                  - link "" [ref=e1372] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_SPM"
+                - definition [ref=e1373]:
+                  - paragraph [ref=e1374]: Memory must be in SPM memory.
+              - generic [ref=e1375]:
+                - term [ref=e1376]:
+                  - generic [ref=e1377]: MALLOC_CAP_TCM
+                  - link "" [ref=e1379] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_TCM"
+                - definition
+              - generic [ref=e1380]:
+                - term [ref=e1381]:
+                  - generic [ref=e1382]: MALLOC_CAP_DMA_DESC_AHB
+                  - link "" [ref=e1384] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_DMA_DESC_AHB"
+                - definition [ref=e1385]:
+                  - paragraph [ref=e1386]: Memory must be capable of containing AHB DMA descriptors.
+              - generic [ref=e1387]:
+                - term [ref=e1388]:
+                  - generic [ref=e1389]: MALLOC_CAP_DMA_DESC_AXI
+                  - link "" [ref=e1391] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_DMA_DESC_AXI"
+                - definition [ref=e1392]:
+                  - paragraph [ref=e1393]: Memory must be capable of containing AXI DMA descriptors.
+              - generic [ref=e1394]:
+                - term [ref=e1395]:
+                  - generic [ref=e1396]: MALLOC_CAP_CACHE_ALIGNED
+                  - link "" [ref=e1398] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_CACHE_ALIGNED"
+                - definition [ref=e1399]:
+                  - paragraph [ref=e1400]: Memory must be aligned to the cache line size of any intermediate caches.
+              - generic [ref=e1401]:
+                - term [ref=e1402]:
+                  - generic [ref=e1403]: MALLOC_CAP_SIMD
+                  - link "" [ref=e1405] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_SIMD"
+                - definition [ref=e1406]:
+                  - paragraph [ref=e1407]: Memory must be capable of being used for SIMD instructions (i.e. allow for SIMD-specific-bit data accesses)
+              - generic [ref=e1408]:
+                - term [ref=e1409]:
+                  - generic [ref=e1410]: MALLOC_CAP_SPIRAM_NO_ENC
+                  - link "" [ref=e1412] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_SPIRAM_NO_ENC"
+                - definition [ref=e1413]:
+                  - paragraph [ref=e1414]: Memory must be in the PSRAM region exempt from flash encryption (plaintext in PSRAM; see CONFIG_SPIRAM_ENC_EXEMPT)
+              - generic [ref=e1415]:
+                - term [ref=e1416]:
+                  - generic [ref=e1417]: MALLOC_CAP_INVALID
+                  - link "" [ref=e1419] [cursor=pointer]:
+                    - /url: "#c.MALLOC_CAP_INVALID"
+                - definition [ref=e1420]:
+                  - paragraph [ref=e1421]: Memory can't be used / list end marker.
+            - generic [ref=e1422]:
+              - heading [level=3] [ref=e1423]:
+                - text: Type Definitions
+                - link "" [ref=e1424] [cursor=pointer]:
+                  - /url: "#type-definitions"
+              - generic [ref=e1425]:
+                - term [ref=e1426]:
+                  - generic [ref=e1427]: typedef
+                  - generic [ref=e1428]: void
+                  - generic [ref=e1429]: (
+                  - generic [ref=e1430]: "*"
+                  - generic [ref=e1431]: esp_alloc_failed_hook_t
+                  - generic [ref=e1433]: )
+                  - generic [ref=e1434]: (
+                  - generic [ref=e1435]: size_t
+                  - generic [ref=e1436]: size
+                  - generic [ref=e1437]: ","
+                  - generic [ref=e1438]: uint32_t
+                  - generic [ref=e1439]: caps
+                  - generic [ref=e1440]: ","
+                  - generic [ref=e1441]: const
+                  - generic [ref=e1442]: char
+                  - generic [ref=e1443]: "*"
+                  - generic [ref=e1444]: function_name
+                  - generic [ref=e1445]: )
+                  - link "" [ref=e1446] [cursor=pointer]:
+                    - /url: "#_CPPv423esp_alloc_failed_hook_t"
+                - definition [ref=e1447]:
+                  - paragraph [ref=e1448]: callback called when an allocation operation fails, if registered
+                  - generic [ref=e1449]:
+                    - term [ref=e1450]:
+                      - text: Param size
+                      - generic [ref=e1451]: ":"
+                    - definition [ref=e1452]:
+                      - paragraph [ref=e1453]: in bytes of failed allocation
+                    - term [ref=e1454]:
+                      - text: Param caps
+                      - generic [ref=e1455]: ":"
+                    - definition [ref=e1456]:
+                      - paragraph [ref=e1457]: capabilities requested of failed allocation
+                    - term [ref=e1458]:
+                      - text: Param function_name
+                      - generic [ref=e1459]: ":"
+                    - definition [ref=e1460]:
+                      - paragraph [ref=e1461]: function which generated the failure
+              - generic [ref=e1462]:
+                - term [ref=e1463]:
+                  - generic [ref=e1464]: typedef
+                  - generic [ref=e1465]: struct
+                  - link "walker_heap_info" [ref=e1466] [cursor=pointer]:
+                    - /url: "#_CPPv416walker_heap_info"
+                  - generic [ref=e1468]: walker_heap_into_t
+                  - link "" [ref=e1470] [cursor=pointer]:
+                    - /url: "#_CPPv418walker_heap_into_t"
+                - definition [ref=e1471]:
+                  - paragraph [ref=e1472]: Structure used to store heap related data passed to the walker callback function.
+              - generic [ref=e1473]:
+                - term [ref=e1474]:
+                  - generic [ref=e1475]: typedef
+                  - generic [ref=e1476]: struct
+                  - link "walker_block_info" [ref=e1477] [cursor=pointer]:
+                    - /url: "#_CPPv417walker_block_info"
+                  - generic [ref=e1479]: walker_block_info_t
+                  - link "" [ref=e1481] [cursor=pointer]:
+                    - /url: "#_CPPv419walker_block_info_t"
+                - definition [ref=e1482]:
+                  - paragraph [ref=e1483]: Structure used to store block related data passed to the walker callback function.
+              - generic [ref=e1484]:
+                - term [ref=e1485]:
+                  - generic [ref=e1486]: typedef
+                  - generic [ref=e1487]: bool
+                  - generic [ref=e1488]: (
+                  - generic [ref=e1489]: "*"
+                  - generic [ref=e1490]: heap_caps_walker_cb_t
+                  - generic [ref=e1492]: )
+                  - generic [ref=e1493]: (
+                  - link "walker_heap_into_t" [ref=e1494] [cursor=pointer]:
+                    - /url: "#_CPPv418walker_heap_into_t"
+                  - generic [ref=e1496]: heap_info
+                  - generic [ref=e1497]: ","
+                  - link "walker_block_info_t" [ref=e1498] [cursor=pointer]:
+                    - /url: "#_CPPv419walker_block_info_t"
+                  - generic [ref=e1500]: block_info
+                  - generic [ref=e1501]: ","
+                  - generic [ref=e1502]: void
+                  - generic [ref=e1503]: "*"
+                  - generic [ref=e1504]: user_data
+                  - generic [ref=e1505]: )
+                  - link "" [ref=e1506] [cursor=pointer]:
+                    - /url: "#_CPPv421heap_caps_walker_cb_t"
+                - definition [ref=e1507]:
+                  - paragraph [ref=e1508]: Function callback used to get information of memory block during calls to heap_caps_walk or heap_caps_walk_all.
+                  - generic [ref=e1509]:
+                    - term [ref=e1510]:
+                      - text: Param heap_info
+                      - generic [ref=e1511]: ":"
+                    - definition [ref=e1512]:
+                      - paragraph [ref=e1513]: See walker_heap_into_t
+                    - term [ref=e1514]:
+                      - text: Param block_info
+                      - generic [ref=e1515]: ":"
+                    - definition [ref=e1516]:
+                      - paragraph [ref=e1517]: See walker_block_info_t
+                    - term [ref=e1518]:
+                      - text: Param user_data
+                      - generic [ref=e1519]: ":"
+                    - definition [ref=e1520]:
+                      - paragraph [ref=e1521]: Opaque pointer to user defined data
+                    - term [ref=e1522]:
+                      - text: Return
+                      - generic [ref=e1523]: ":"
+                    - definition [ref=e1524]:
+                      - paragraph [ref=e1525]: True to proceed with the heap traversal False to stop the traversal of the current heap and continue with the traversal of the next heap (if any)
+          - generic [ref=e1526]:
+            - heading [level=2] [ref=e1527]:
+              - text: API Reference - Initialisation
+              - link "" [ref=e1528] [cursor=pointer]:
+                - /url: "#api-reference-initialisation"
+            - generic [ref=e1529]:
+              - heading [level=3] [ref=e1530]:
+                - text: Header File
+                - link "" [ref=e1531] [cursor=pointer]:
+                  - /url: "#id5"
+              - list [ref=e1532]:
+                - listitem [ref=e1533]:
+                  - paragraph [ref=e1534]:
+                    - link "components/heap/include/esp_heap_caps_init.h" [ref=e1535] [cursor=pointer]:
+                      - /url: https://github.com/espressif/esp-idf/blob/v6.1/components/heap/include/esp_heap_caps_init.h
+                - listitem [ref=e1536]:
+                  - paragraph [ref=e1537]: "This header file can be included with:"
+                  - blockquote [ref=e1538]:
+                    - generic [ref=e1541]:
+                      - generic [ref=e1542]: "#include \"esp_heap_caps_init.h\""
+                      - button "Copy to clipboard" [ref=e1543] [cursor=pointer]:
+                        - img "Copy to clipboard" [ref=e1544]
+            - generic [ref=e1548]:
+              - heading [level=3] [ref=e1549]:
+                - text: Functions
+                - link "" [ref=e1550] [cursor=pointer]:
+                  - /url: "#id6"
+              - generic [ref=e1551]:
+                - term [ref=e1552]:
+                  - generic [ref=e1553]: void
+                  - generic [ref=e1554]: heap_caps_init
+                  - text: (
+                  - generic [ref=e1556]: void
+                  - text: )
+                  - link "" [ref=e1557] [cursor=pointer]:
+                    - /url: "#_CPPv414heap_caps_initv"
+                - definition [ref=e1558]:
+                  - paragraph [ref=e1559]: Initialize the capability-aware heap allocator.
+                  - paragraph [ref=e1560]: This is called once in the IDF startup code. Do not call it at other times.
+              - generic [ref=e1561]:
+                - term [ref=e1562]:
+                  - generic [ref=e1563]: void
+                  - generic [ref=e1564]: heap_caps_enable_nonos_stack_heaps
+                  - text: (
+                  - generic [ref=e1566]: void
+                  - text: )
+                  - link "" [ref=e1567] [cursor=pointer]:
+                    - /url: "#_CPPv434heap_caps_enable_nonos_stack_heapsv"
+                - definition [ref=e1568]:
+                  - paragraph [ref=e1569]: Enable heap(s) in memory regions where the startup stacks are located.
+                  - paragraph [ref=e1570]: On startup, the pro/app CPUs have a certain memory region they use as stack, so we cannot do allocations in the regions these stack frames are. When FreeRTOS is completely started, they do not use that memory anymore and heap(s) there can be enabled.
+              - generic [ref=e1571]:
+                - term [ref=e1572]:
+                  - link "esp_err_t" [ref=e1573] [cursor=pointer]:
+                    - /url: esp_err.html#_CPPv49esp_err_t
+                  - generic [ref=e1575]: heap_caps_add_region
+                  - text: (
+                  - generic [ref=e1577]: intptr_t
+                  - generic [ref=e1578]: start
+                  - text: ","
+                  - generic [ref=e1579]: intptr_t
+                  - generic [ref=e1580]: end
+                  - text: )
+                  - link "" [ref=e1581] [cursor=pointer]:
+                    - /url: "#_CPPv420heap_caps_add_region8intptr_t8intptr_t"
+                - definition [ref=e1582]:
+                  - paragraph [ref=e1583]: Add a region of memory to the collection of heaps at runtime.
+                  - paragraph [ref=e1584]: Most memory regions are defined in soc_memory_layout.c for the SoC, and are registered via heap_caps_init(). Some regions can't be used immediately and are later enabled via heap_caps_enable_nonos_stack_heaps().
+                  - paragraph [ref=e1585]: Call this function to add a region of memory to the heap at some later time.
+                  - paragraph [ref=e1586]: This function does not consider any of the "reserved" regions or other data in soc_memory_layout, caller needs to consider this themselves.
+                  - paragraph [ref=e1587]: All memory within the region specified by start & end parameters must be otherwise unused.
+                  - paragraph [ref=e1588]: The capabilities of the newly registered memory will be determined by the start address, as looked up in the regions specified in soc_memory_layout.c.
+                  - paragraph [ref=e1589]: Use heap_caps_add_region_with_caps() to register a region with custom capabilities.
+                  - generic [ref=e1590]:
+                    - paragraph [ref=e1591]:  Note
+                    - paragraph [ref=e1592]: "Please refer to following example for memory regions allowed for addition to heap based on an existing region (address range for demonstration purpose only):"
+                    - generic [ref=e1594]:
+                      - generic [ref=e1595]: "Existing region: 0x1000 <-> 0x3000 New region: 0x1000 <-> 0x3000 (Allowed) New region: 0x1000 <-> 0x2000 (Allowed) New region: 0x0000 <-> 0x1000 (Allowed) New region: 0x3000 <-> 0x4000 (Allowed) New region: 0x0000 <-> 0x2000 (NOT Allowed) New region: 0x0000 <-> 0x4000 (NOT Allowed) New region: 0x1000 <-> 0x4000 (NOT Allowed) New region: 0x2000 <-> 0x4000 (NOT Allowed)"
+                      - button "Copy to clipboard" [ref=e1596] [cursor=pointer]:
+                        - img "Copy to clipboard" [ref=e1597]
+                    - paragraph
+                  - generic [ref=e1601]:
+                    - term [ref=e1602]:
+                      - text: Parameters
+                      - generic [ref=e1603]: ":"
+                    - definition [ref=e1604]:
+                      - list [ref=e1605]:
+                        - listitem [ref=e1606]:
+                          - paragraph [ref=e1607]:
+                            - strong [ref=e1608]: start
+                            - text: "-- Start address of new region."
+                        - listitem [ref=e1609]:
+                          - paragraph [ref=e1610]:
+                            - strong [ref=e1611]: end
+                            - text: "-- End address of new region."
+                    - term [ref=e1612]:
+                      - text: Returns
+                      - generic [ref=e1613]: ":"
+                    - definition [ref=e1614]:
+                      - paragraph [ref=e1615]: ESP_OK on success, ESP_ERR_INVALID_ARG if a parameter is invalid, ESP_ERR_NOT_FOUND if the specified start address doesn't reside in a known region, or any error returned by heap_caps_add_region_with_caps().
+              - generic [ref=e1616]:
+                - term [ref=e1617]:
+                  - link "esp_err_t" [ref=e1618] [cursor=pointer]:
+                    - /url: esp_err.html#_CPPv49esp_err_t
+                  - generic [ref=e1620]: heap_caps_add_region_with_caps
+                  - text: (
+                  - generic [ref=e1622]: const
+                  - generic [ref=e1623]: uint32_t
+                  - generic [ref=e1624]: caps
+                  - generic [ref=e1625]: "["
+                  - generic [ref=e1626]: "]"
+                  - text: ","
+                  - generic [ref=e1627]: intptr_t
+                  - generic [ref=e1628]: start
+                  - text: ","
+                  - generic [ref=e1629]: intptr_t
+                  - generic [ref=e1630]: end
+                  - text: )
+                  - link "" [ref=e1631] [cursor=pointer]:
+                    - /url: "#_CPPv430heap_caps_add_region_with_capsA_K8uint32_t8intptr_t8intptr_t"
+                - definition [ref=e1632]:
+                  - paragraph [ref=e1633]: Add a region of memory to the collection of heaps at runtime, with custom capabilities.
+                  - paragraph [ref=e1634]: Similar to heap_caps_add_region(), only custom memory capabilities are specified by the caller.
+                  - generic [ref=e1635]:
+                    - paragraph [ref=e1636]:  Note
+                    - paragraph [ref=e1637]: "Please refer to following example for memory regions allowed for addition to heap based on an existing region (address range for demonstration purpose only):"
+                    - generic [ref=e1639]:
+                      - generic [ref=e1640]: "Existing region: 0x1000 <-> 0x3000 New region: 0x1000 <-> 0x3000 (Allowed) New region: 0x1000 <-> 0x2000 (Allowed) New region: 0x0000 <-> 0x1000 (Allowed) New region: 0x3000 <-> 0x4000 (Allowed) New region: 0x0000 <-> 0x2000 (NOT Allowed) New region: 0x0000 <-> 0x4000 (NOT Allowed) New region: 0x1000 <-> 0x4000 (NOT Allowed) New region: 0x2000 <-> 0x4000 (NOT Allowed)"
+                      - button "Copy to clipboard" [ref=e1641] [cursor=pointer]:
+                        - img "Copy to clipboard" [ref=e1642]
+                    - paragraph
+                  - generic [ref=e1646]:
+                    - term [ref=e1647]:
+                      - text: Parameters
+                      - generic [ref=e1648]: ":"
+                    - definition [ref=e1649]:
+                      - list [ref=e1650]:
+                        - listitem [ref=e1651]:
+                          - paragraph [ref=e1652]:
+                            - strong [ref=e1653]: caps
+                            - text: "-- Ordered array of capability masks for the new region, in order of priority. Must have length SOC_MEMORY_TYPE_NO_PRIOS. Does not need to remain valid after the call returns."
+                        - listitem [ref=e1654]:
+                          - paragraph [ref=e1655]:
+                            - strong [ref=e1656]: start
+                            - text: "-- Start address of new region."
+                        - listitem [ref=e1657]:
+                          - paragraph [ref=e1658]:
+                            - strong [ref=e1659]: end
+                            - text: "-- End address of new region."
+                    - term [ref=e1660]:
+                      - text: Returns
+                      - generic [ref=e1661]: ":"
+                    - definition [ref=e1662]:
+                      - paragraph
+                      - list [ref=e1663]:
+                        - listitem [ref=e1664]:
+                          - paragraph [ref=e1665]: ESP_OK on success
+                        - listitem [ref=e1666]:
+                          - paragraph [ref=e1667]: ESP_ERR_INVALID_ARG if a parameter is invalid
+                        - listitem [ref=e1668]:
+                          - paragraph [ref=e1669]: ESP_ERR_NO_MEM if no memory to register new heap.
+                        - listitem [ref=e1670]:
+                          - paragraph [ref=e1671]: ESP_ERR_INVALID_SIZE if the memory region is too small to fit a heap
+                        - listitem [ref=e1672]:
+                          - paragraph [ref=e1673]: ESP_FAIL if region overlaps the start and/or end of an existing region
+                      - paragraph
+          - generic [ref=e1674]:
+            - heading [level=2] [ref=e1675]:
+              - text: API Reference - Multi-Heap API
+              - link "" [ref=e1676] [cursor=pointer]:
+                - /url: "#api-reference-multi-heap-api"
+            - paragraph [ref=e1677]: "(Note: The multi-heap API is used internally by the heap capabilities allocator. Most ESP-IDF programs never need to call this API directly.)"
+            - generic [ref=e1678]:
+              - heading [level=3] [ref=e1679]:
+                - text: Header File
+                - link "" [ref=e1680] [cursor=pointer]:
+                  - /url: "#id7"
+              - list [ref=e1681]:
+                - listitem [ref=e1682]:
+                  - paragraph [ref=e1683]:
+                    - link "components/heap/include/multi_heap.h" [ref=e1684] [cursor=pointer]:
+                      - /url: https://github.com/espressif/esp-idf/blob/v6.1/components/heap/include/multi_heap.h
+                - listitem [ref=e1685]:
+                  - paragraph [ref=e1686]: "This header file can be included with:"
+                  - blockquote [ref=e1687]:
+                    - generic [ref=e1690]:
+                      - generic [ref=e1691]: "#include \"multi_heap.h\""
+                      - button "Copy to clipboard" [ref=e1692] [cursor=pointer]:
+                        - img "Copy to clipboard" [ref=e1693]
+            - generic [ref=e1697]:
+              - heading [level=3] [ref=e1698]:
+                - text: Functions
+                - link "" [ref=e1699] [cursor=pointer]:
+                  - /url: "#id8"
+              - generic [ref=e1700]:
+                - term [ref=e1701]:
+                  - generic [ref=e1702]: void
+                  - generic [ref=e1703]: "*"
+                  - generic [ref=e1704]: multi_heap_aligned_alloc
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e1706] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1708]: heap
+                  - text: ","
+                  - generic [ref=e1709]: size_t
+                  - generic [ref=e1710]: size
+                  - text: ","
+                  - generic [ref=e1711]: size_t
+                  - generic [ref=e1712]: alignment
+                  - text: )
+                  - link "" [ref=e1713] [cursor=pointer]:
+                    - /url: "#_CPPv424multi_heap_aligned_alloc19multi_heap_handle_t6size_t6size_t"
+                - definition [ref=e1714]:
+                  - paragraph [ref=e1715]: allocate a chunk of memory with specific alignment
+                  - generic [ref=e1716]:
+                    - term [ref=e1717]:
+                      - text: Parameters
+                      - generic [ref=e1718]: ":"
+                    - definition [ref=e1719]:
+                      - list [ref=e1720]:
+                        - listitem [ref=e1721]:
+                          - paragraph [ref=e1722]:
+                            - strong [ref=e1723]: heap
+                            - text: "-- Handle to a registered heap."
+                        - listitem [ref=e1724]:
+                          - paragraph [ref=e1725]:
+                            - strong [ref=e1726]: size
+                            - text: "-- size in bytes of memory chunk"
+                        - listitem [ref=e1727]:
+                          - paragraph [ref=e1728]:
+                            - strong [ref=e1729]: alignment
+                            - text: "-- how the memory must be aligned"
+                    - term [ref=e1730]:
+                      - text: Returns
+                      - generic [ref=e1731]: ":"
+                    - definition [ref=e1732]:
+                      - paragraph [ref=e1733]: pointer to the memory allocated, NULL on failure
+              - generic [ref=e1734]:
+                - term [ref=e1735]:
+                  - generic [ref=e1736]: void
+                  - generic [ref=e1737]: "*"
+                  - generic [ref=e1738]: multi_heap_malloc
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e1740] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1742]: heap
+                  - text: ","
+                  - generic [ref=e1743]: size_t
+                  - generic [ref=e1744]: size
+                  - text: )
+                  - link "" [ref=e1745] [cursor=pointer]:
+                    - /url: "#_CPPv417multi_heap_malloc19multi_heap_handle_t6size_t"
+                - definition [ref=e1746]:
+                  - paragraph [ref=e1747]: malloc() a buffer in a given heap
+                  - paragraph [ref=e1748]: Semantics are the same as standard malloc(), only the returned buffer will be allocated in the specified heap.
+                  - generic [ref=e1749]:
+                    - term [ref=e1750]:
+                      - text: Parameters
+                      - generic [ref=e1751]: ":"
+                    - definition [ref=e1752]:
+                      - list [ref=e1753]:
+                        - listitem [ref=e1754]:
+                          - paragraph [ref=e1755]:
+                            - strong [ref=e1756]: heap
+                            - text: "-- Handle to a registered heap."
+                        - listitem [ref=e1757]:
+                          - paragraph [ref=e1758]:
+                            - strong [ref=e1759]: size
+                            - text: "-- Size of desired buffer."
+                    - term [ref=e1760]:
+                      - text: Returns
+                      - generic [ref=e1761]: ":"
+                    - definition [ref=e1762]:
+                      - paragraph [ref=e1763]: Pointer to new memory, or NULL if allocation fails.
+              - generic [ref=e1764]:
+                - term [ref=e1765]:
+                  - generic [ref=e1766]: void
+                  - generic [ref=e1767]: multi_heap_aligned_free
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e1769] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1771]: heap
+                  - text: ","
+                  - generic [ref=e1772]: void
+                  - generic [ref=e1773]: "*"
+                  - generic [ref=e1774]: p
+                  - text: )
+                  - link "" [ref=e1775] [cursor=pointer]:
+                    - /url: "#_CPPv423multi_heap_aligned_free19multi_heap_handle_tPv"
+                - definition [ref=e1776]:
+                  - paragraph [ref=e1777]: free() a buffer aligned in a given heap.
+                  - generic [ref=e1778]:
+                    - paragraph [ref=e1779]:  Note
+                    - paragraph [ref=e1780]: This function is deprecated, consider using multi_heap_free() instead
+                  - generic [ref=e1781]:
+                    - term [ref=e1782]:
+                      - text: Parameters
+                      - generic [ref=e1783]: ":"
+                    - definition [ref=e1784]:
+                      - list [ref=e1785]:
+                        - listitem [ref=e1786]:
+                          - paragraph [ref=e1787]:
+                            - strong [ref=e1788]: heap
+                            - text: "-- Handle to a registered heap."
+                        - listitem [ref=e1789]:
+                          - paragraph [ref=e1790]:
+                            - strong [ref=e1791]: p
+                            - text: "-- NULL, or a pointer previously returned from multi_heap_aligned_alloc() for the same heap."
+              - generic [ref=e1792]:
+                - term [ref=e1793]:
+                  - generic [ref=e1794]: void
+                  - generic [ref=e1795]: multi_heap_free
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e1797] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1799]: heap
+                  - text: ","
+                  - generic [ref=e1800]: void
+                  - generic [ref=e1801]: "*"
+                  - generic [ref=e1802]: p
+                  - text: )
+                  - link "" [ref=e1803] [cursor=pointer]:
+                    - /url: "#_CPPv415multi_heap_free19multi_heap_handle_tPv"
+                - definition [ref=e1804]:
+                  - paragraph [ref=e1805]: free() a buffer in a given heap.
+                  - paragraph [ref=e1806]: Semantics are the same as standard free(), only the argument 'p' must be NULL or have been allocated in the specified heap.
+                  - generic [ref=e1807]:
+                    - term [ref=e1808]:
+                      - text: Parameters
+                      - generic [ref=e1809]: ":"
+                    - definition [ref=e1810]:
+                      - list [ref=e1811]:
+                        - listitem [ref=e1812]:
+                          - paragraph [ref=e1813]:
+                            - strong [ref=e1814]: heap
+                            - text: "-- Handle to a registered heap."
+                        - listitem [ref=e1815]:
+                          - paragraph [ref=e1816]:
+                            - strong [ref=e1817]: p
+                            - text: "-- NULL, or a pointer previously returned from multi_heap_malloc() or multi_heap_realloc() for the same heap."
+              - generic [ref=e1818]:
+                - term [ref=e1819]:
+                  - generic [ref=e1820]: void
+                  - generic [ref=e1821]: "*"
+                  - generic [ref=e1822]: multi_heap_realloc
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e1824] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1826]: heap
+                  - text: ","
+                  - generic [ref=e1827]: void
+                  - generic [ref=e1828]: "*"
+                  - generic [ref=e1829]: p
+                  - text: ","
+                  - generic [ref=e1830]: size_t
+                  - generic [ref=e1831]: size
+                  - text: )
+                  - link "" [ref=e1832] [cursor=pointer]:
+                    - /url: "#_CPPv418multi_heap_realloc19multi_heap_handle_tPv6size_t"
+                - definition [ref=e1833]:
+                  - paragraph [ref=e1834]: realloc() a buffer in a given heap.
+                  - paragraph [ref=e1835]: Semantics are the same as standard realloc(), only the argument 'p' must be NULL or have been allocated in the specified heap.
+                  - generic [ref=e1836]:
+                    - term [ref=e1837]:
+                      - text: Parameters
+                      - generic [ref=e1838]: ":"
+                    - definition [ref=e1839]:
+                      - list [ref=e1840]:
+                        - listitem [ref=e1841]:
+                          - paragraph [ref=e1842]:
+                            - strong [ref=e1843]: heap
+                            - text: "-- Handle to a registered heap."
+                        - listitem [ref=e1844]:
+                          - paragraph [ref=e1845]:
+                            - strong [ref=e1846]: p
+                            - text: "-- NULL, or a pointer previously returned from multi_heap_malloc() or multi_heap_realloc() for the same heap."
+                        - listitem [ref=e1847]:
+                          - paragraph [ref=e1848]:
+                            - strong [ref=e1849]: size
+                            - text: "-- Desired new size for buffer."
+                    - term [ref=e1850]:
+                      - text: Returns
+                      - generic [ref=e1851]: ":"
+                    - definition [ref=e1852]:
+                      - paragraph [ref=e1853]: New buffer of 'size' containing contents of 'p', or NULL if reallocation failed.
+              - generic [ref=e1854]:
+                - term [ref=e1855]:
+                  - generic [ref=e1856]: size_t
+                  - generic [ref=e1857]: multi_heap_get_allocated_size
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e1859] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1861]: heap
+                  - text: ","
+                  - generic [ref=e1862]: void
+                  - generic [ref=e1863]: "*"
+                  - generic [ref=e1864]: p
+                  - text: )
+                  - link "" [ref=e1865] [cursor=pointer]:
+                    - /url: "#_CPPv429multi_heap_get_allocated_size19multi_heap_handle_tPv"
+                - definition [ref=e1866]:
+                  - paragraph [ref=e1867]: Return the size that a particular pointer was allocated with.
+                  - generic [ref=e1868]:
+                    - term [ref=e1869]:
+                      - text: Parameters
+                      - generic [ref=e1870]: ":"
+                    - definition [ref=e1871]:
+                      - list [ref=e1872]:
+                        - listitem [ref=e1873]:
+                          - paragraph [ref=e1874]:
+                            - strong [ref=e1875]: heap
+                            - text: "-- Handle to a registered heap."
+                        - listitem [ref=e1876]:
+                          - paragraph [ref=e1877]:
+                            - strong [ref=e1878]: p
+                            - text: "-- Pointer, must have been previously returned from multi_heap_malloc() or multi_heap_realloc() for the same heap."
+                    - term [ref=e1879]:
+                      - text: Returns
+                      - generic [ref=e1880]: ":"
+                    - definition [ref=e1881]:
+                      - paragraph [ref=e1882]: Size of the memory allocated at this block. May be more than the original size argument, due to padding and minimum block sizes.
+              - generic [ref=e1883]:
+                - term [ref=e1884]:
+                  - link "multi_heap_handle_t" [ref=e1885] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1887]: multi_heap_register
+                  - text: (
+                  - generic [ref=e1889]: void
+                  - generic [ref=e1890]: "*"
+                  - generic [ref=e1891]: start
+                  - text: ","
+                  - generic [ref=e1892]: size_t
+                  - generic [ref=e1893]: size
+                  - text: )
+                  - link "" [ref=e1894] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_registerPv6size_t"
+                - definition [ref=e1895]:
+                  - paragraph [ref=e1896]: Register a new heap for use.
+                  - paragraph [ref=e1897]: This function initialises a heap at the specified address, and returns a handle for future heap operations.
+                  - paragraph [ref=e1898]: There is no equivalent function for deregistering a heap - if all blocks in the heap are free, you can immediately start using the memory for other purposes.
+                  - generic [ref=e1899]:
+                    - term [ref=e1900]:
+                      - text: Parameters
+                      - generic [ref=e1901]: ":"
+                    - definition [ref=e1902]:
+                      - list [ref=e1903]:
+                        - listitem [ref=e1904]:
+                          - paragraph [ref=e1905]:
+                            - strong [ref=e1906]: start
+                            - text: "-- Start address of the memory to use for a new heap."
+                        - listitem [ref=e1907]:
+                          - paragraph [ref=e1908]:
+                            - strong [ref=e1909]: size
+                            - text: "-- Size (in bytes) of the new heap."
+                    - term [ref=e1910]:
+                      - text: Returns
+                      - generic [ref=e1911]: ":"
+                    - definition [ref=e1912]:
+                      - paragraph [ref=e1913]: Handle of a new heap ready for use, or NULL if the heap region was too small to be initialised.
+              - generic [ref=e1914]:
+                - term [ref=e1915]:
+                  - generic [ref=e1916]: void
+                  - generic [ref=e1917]: multi_heap_set_lock
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e1919] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1921]: heap
+                  - text: ","
+                  - generic [ref=e1922]: void
+                  - generic [ref=e1923]: "*"
+                  - generic [ref=e1924]: lock
+                  - text: )
+                  - link "" [ref=e1925] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_set_lock19multi_heap_handle_tPv"
+                - definition [ref=e1926]:
+                  - paragraph [ref=e1927]: Associate a private lock pointer with a heap.
+                  - paragraph [ref=e1928]: The lock argument is supplied to the MULTI_HEAP_LOCK() and MULTI_HEAP_UNLOCK() macros, defined in multi_heap_platform.h.
+                  - paragraph [ref=e1929]: The lock in question must be recursive.
+                  - paragraph [ref=e1930]: When the heap is first registered, the associated lock is NULL.
+                  - generic [ref=e1931]:
+                    - term [ref=e1932]:
+                      - text: Parameters
+                      - generic [ref=e1933]: ":"
+                    - definition [ref=e1934]:
+                      - list [ref=e1935]:
+                        - listitem [ref=e1936]:
+                          - paragraph [ref=e1937]:
+                            - strong [ref=e1938]: heap
+                            - text: "-- Handle to a registered heap."
+                        - listitem [ref=e1939]:
+                          - paragraph [ref=e1940]:
+                            - strong [ref=e1941]: lock
+                            - text: "-- Optional pointer to a locking structure to associate with this heap."
+              - generic [ref=e1942]:
+                - term [ref=e1943]:
+                  - generic [ref=e1944]: void
+                  - generic [ref=e1945]: multi_heap_dump
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e1947] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1949]: heap
+                  - text: )
+                  - link "" [ref=e1950] [cursor=pointer]:
+                    - /url: "#_CPPv415multi_heap_dump19multi_heap_handle_t"
+                - definition [ref=e1951]:
+                  - paragraph [ref=e1952]: Dump heap information to stdout.
+                  - paragraph [ref=e1953]: For debugging purposes, this function dumps information about every block in the heap to stdout.
+                  - generic [ref=e1954]:
+                    - term [ref=e1955]:
+                      - text: Parameters
+                      - generic [ref=e1956]: ":"
+                    - definition [ref=e1957]:
+                      - paragraph [ref=e1958]:
+                        - strong [ref=e1959]: heap
+                        - text: "-- Handle to a registered heap."
+              - generic [ref=e1960]:
+                - term [ref=e1961]:
+                  - generic [ref=e1962]: bool
+                  - generic [ref=e1963]: multi_heap_check
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e1965] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1967]: heap
+                  - text: ","
+                  - generic [ref=e1968]: bool
+                  - generic [ref=e1969]: print_errors
+                  - text: )
+                  - link "" [ref=e1970] [cursor=pointer]:
+                    - /url: "#_CPPv416multi_heap_check19multi_heap_handle_tb"
+                - definition [ref=e1971]:
+                  - paragraph [ref=e1972]: Check heap integrity.
+                  - paragraph [ref=e1973]: Walks the heap and checks all heap data structures are valid. If any errors are detected, an error-specific message can be optionally printed to stderr. Print behaviour can be overridden at compile time by defining MULTI_CHECK_FAIL_PRINTF in multi_heap_platform.h.
+                  - generic [ref=e1974]:
+                    - paragraph [ref=e1975]:  Note
+                    - paragraph [ref=e1976]: This function is not thread-safe as it sets a global variable with the value of print_errors.
+                  - generic [ref=e1977]:
+                    - term [ref=e1978]:
+                      - text: Parameters
+                      - generic [ref=e1979]: ":"
+                    - definition [ref=e1980]:
+                      - list [ref=e1981]:
+                        - listitem [ref=e1982]:
+                          - paragraph [ref=e1983]:
+                            - strong [ref=e1984]: heap
+                            - text: "-- Handle to a registered heap."
+                        - listitem [ref=e1985]:
+                          - paragraph [ref=e1986]:
+                            - strong [ref=e1987]: print_errors
+                            - text: "-- If true, errors will be printed to stderr."
+                    - term [ref=e1988]:
+                      - text: Returns
+                      - generic [ref=e1989]: ":"
+                    - definition [ref=e1990]:
+                      - paragraph [ref=e1991]: true if heap is valid, false otherwise.
+              - generic [ref=e1992]:
+                - term [ref=e1993]:
+                  - generic [ref=e1994]: size_t
+                  - generic [ref=e1995]: multi_heap_free_size
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e1997] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e1999]: heap
+                  - text: )
+                  - link "" [ref=e2000] [cursor=pointer]:
+                    - /url: "#_CPPv420multi_heap_free_size19multi_heap_handle_t"
+                - definition [ref=e2001]:
+                  - paragraph [ref=e2002]: Return free heap size.
+                  - paragraph [ref=e2003]: Returns the number of bytes available in the heap.
+                  - paragraph [ref=e2004]: Equivalent to the total_free_bytes member returned by multi_heap_get_heap_info().
+                  - paragraph [ref=e2005]: Note that the heap may be fragmented, so the actual maximum size for a single malloc() may be lower. To know this size, see the largest_free_block member returned by multi_heap_get_heap_info().
+                  - generic [ref=e2006]:
+                    - term [ref=e2007]:
+                      - text: Parameters
+                      - generic [ref=e2008]: ":"
+                    - definition [ref=e2009]:
+                      - paragraph [ref=e2010]:
+                        - strong [ref=e2011]: heap
+                        - text: "-- Handle to a registered heap."
+                    - term [ref=e2012]:
+                      - text: Returns
+                      - generic [ref=e2013]: ":"
+                    - definition [ref=e2014]:
+                      - paragraph [ref=e2015]: Number of free bytes.
+              - generic [ref=e2016]:
+                - term [ref=e2017]:
+                  - generic [ref=e2018]: size_t
+                  - generic [ref=e2019]: multi_heap_minimum_free_size
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e2021] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e2023]: heap
+                  - text: )
+                  - link "" [ref=e2024] [cursor=pointer]:
+                    - /url: "#_CPPv428multi_heap_minimum_free_size19multi_heap_handle_t"
+                - definition [ref=e2025]:
+                  - paragraph [ref=e2026]: Return the lifetime minimum free heap size.
+                  - paragraph [ref=e2027]: Equivalent to the minimum_free_bytes member returned by multi_heap_get_info().
+                  - paragraph [ref=e2028]: Returns the lifetime "low watermark" of possible values returned from multi_free_heap_size(), for the specified heap.
+                  - generic [ref=e2029]:
+                    - term [ref=e2030]:
+                      - text: Parameters
+                      - generic [ref=e2031]: ":"
+                    - definition [ref=e2032]:
+                      - paragraph [ref=e2033]:
+                        - strong [ref=e2034]: heap
+                        - text: "-- Handle to a registered heap."
+                    - term [ref=e2035]:
+                      - text: Returns
+                      - generic [ref=e2036]: ":"
+                    - definition [ref=e2037]:
+                      - paragraph [ref=e2038]: Number of free bytes.
+              - generic [ref=e2039]:
+                - term [ref=e2040]:
+                  - generic [ref=e2041]: void
+                  - generic [ref=e2042]: multi_heap_get_info
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e2044] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e2046]: heap
+                  - text: ","
+                  - link "multi_heap_info_t" [ref=e2047] [cursor=pointer]:
+                    - /url: "#_CPPv417multi_heap_info_t"
+                  - generic [ref=e2049]: "*"
+                  - generic [ref=e2050]: info
+                  - text: )
+                  - link "" [ref=e2051] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_get_info19multi_heap_handle_tP17multi_heap_info_t"
+                - definition [ref=e2052]:
+                  - paragraph [ref=e2053]: Return metadata about a given heap.
+                  - paragraph [ref=e2054]:
+                    - text: Fills a
+                    - link "multi_heap_info_t" [ref=e2055] [cursor=pointer]:
+                      - /url: "#structmulti__heap__info__t"
+                    - text: structure with information about the specified heap.
+                  - generic [ref=e2056]:
+                    - term [ref=e2057]:
+                      - text: Parameters
+                      - generic [ref=e2058]: ":"
+                    - definition [ref=e2059]:
+                      - list [ref=e2060]:
+                        - listitem [ref=e2061]:
+                          - paragraph [ref=e2062]:
+                            - strong [ref=e2063]: heap
+                            - text: "-- Handle to a registered heap."
+                        - listitem [ref=e2064]:
+                          - paragraph [ref=e2065]:
+                            - strong [ref=e2066]: info
+                            - text: "-- Pointer to a structure to fill with heap metadata."
+              - generic [ref=e2067]:
+                - term [ref=e2068]:
+                  - generic [ref=e2069]: void
+                  - generic [ref=e2070]: "*"
+                  - generic [ref=e2071]: multi_heap_aligned_alloc_offs
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e2073] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e2075]: heap
+                  - text: ","
+                  - generic [ref=e2076]: size_t
+                  - generic [ref=e2077]: size
+                  - text: ","
+                  - generic [ref=e2078]: size_t
+                  - generic [ref=e2079]: alignment
+                  - text: ","
+                  - generic [ref=e2080]: size_t
+                  - generic [ref=e2081]: offset
+                  - text: )
+                  - link "" [ref=e2082] [cursor=pointer]:
+                    - /url: "#_CPPv429multi_heap_aligned_alloc_offs19multi_heap_handle_t6size_t6size_t6size_t"
+                - definition [ref=e2083]:
+                  - paragraph [ref=e2084]: Perform an aligned allocation from the provided offset.
+                  - generic [ref=e2085]:
+                    - term [ref=e2086]:
+                      - text: Parameters
+                      - generic [ref=e2087]: ":"
+                    - definition [ref=e2088]:
+                      - list [ref=e2089]:
+                        - listitem [ref=e2090]:
+                          - paragraph [ref=e2091]:
+                            - strong [ref=e2092]: heap
+                            - text: "-- The heap in which to perform the allocation"
+                        - listitem [ref=e2093]:
+                          - paragraph [ref=e2094]:
+                            - strong [ref=e2095]: size
+                            - text: "-- The size of the allocation"
+                        - listitem [ref=e2096]:
+                          - paragraph [ref=e2097]:
+                            - strong [ref=e2098]: alignment
+                            - text: "-- How the memory must be aligned"
+                        - listitem [ref=e2099]:
+                          - paragraph [ref=e2100]:
+                            - strong [ref=e2101]: offset
+                            - text: "-- The offset at which the alignment should start"
+                    - term [ref=e2102]:
+                      - text: Returns
+                      - generic [ref=e2103]: ":"
+                    - definition [ref=e2104]:
+                      - paragraph [ref=e2105]: void* The ptr to the allocated memory
+              - generic [ref=e2106]:
+                - term [ref=e2107]:
+                  - generic [ref=e2108]: size_t
+                  - generic [ref=e2109]: multi_heap_reset_minimum_free_bytes
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e2111] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e2113]: heap
+                  - text: )
+                  - link "" [ref=e2114] [cursor=pointer]:
+                    - /url: "#_CPPv435multi_heap_reset_minimum_free_bytes19multi_heap_handle_t"
+                - definition [ref=e2115]:
+                  - paragraph [ref=e2116]: Reset the minimum_free_bytes value (setting it to free_bytes) and return the former value.
+                  - generic [ref=e2117]:
+                    - term [ref=e2118]:
+                      - text: Parameters
+                      - generic [ref=e2119]: ":"
+                    - definition [ref=e2120]:
+                      - paragraph [ref=e2121]:
+                        - strong [ref=e2122]: heap
+                        - text: "-- The heap in which the reset is taking place"
+                    - term [ref=e2123]:
+                      - text: Returns
+                      - generic [ref=e2124]: ":"
+                    - definition [ref=e2125]:
+                      - paragraph [ref=e2126]: size_t the value of minimum_free_bytes before it is reset
+              - generic [ref=e2127]:
+                - term [ref=e2128]:
+                  - generic [ref=e2129]: void
+                  - generic [ref=e2130]: multi_heap_restore_minimum_free_bytes
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e2132] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e2134]: heap
+                  - text: ","
+                  - generic [ref=e2135]: const
+                  - generic [ref=e2136]: size_t
+                  - generic [ref=e2137]: new_minimum_free_bytes_value
+                  - text: )
+                  - link "" [ref=e2138] [cursor=pointer]:
+                    - /url: "#_CPPv437multi_heap_restore_minimum_free_bytes19multi_heap_handle_tK6size_t"
+                - definition [ref=e2139]:
+                  - paragraph [ref=e2140]: Set the value of minimum_free_bytes to new_minimum_free_bytes_value or keep the current value of minimum_free_bytes if it is smaller than new_minimum_free_bytes_value.
+                  - generic [ref=e2141]:
+                    - term [ref=e2142]:
+                      - text: Parameters
+                      - generic [ref=e2143]: ":"
+                    - definition [ref=e2144]:
+                      - list [ref=e2145]:
+                        - listitem [ref=e2146]:
+                          - paragraph [ref=e2147]:
+                            - strong [ref=e2148]: heap
+                            - text: "-- The heap in which the restore is taking place"
+                        - listitem [ref=e2149]:
+                          - paragraph [ref=e2150]:
+                            - strong [ref=e2151]: new_minimum_free_bytes_value
+                            - text: "-- The value to restore the minimum_free_bytes to"
+              - generic [ref=e2152]:
+                - term [ref=e2153]:
+                  - generic [ref=e2154]: void
+                  - generic [ref=e2155]: multi_heap_walk
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e2157] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e2159]: heap
+                  - text: ","
+                  - link "multi_heap_walker_cb_t" [ref=e2160] [cursor=pointer]:
+                    - /url: "#_CPPv422multi_heap_walker_cb_t"
+                  - generic [ref=e2162]: walker_func
+                  - text: ","
+                  - generic [ref=e2163]: void
+                  - generic [ref=e2164]: "*"
+                  - generic [ref=e2165]: user_data
+                  - text: )
+                  - link "" [ref=e2166] [cursor=pointer]:
+                    - /url: "#_CPPv415multi_heap_walk19multi_heap_handle_t22multi_heap_walker_cb_tPv"
+                - definition [ref=e2167]:
+                  - paragraph [ref=e2168]: Call the tlsf_walk_pool function of the heap given as parameter with the walker function passed as parameter.
+                  - generic [ref=e2169]:
+                    - term [ref=e2170]:
+                      - text: Parameters
+                      - generic [ref=e2171]: ":"
+                    - definition [ref=e2172]:
+                      - list [ref=e2173]:
+                        - listitem [ref=e2174]:
+                          - paragraph [ref=e2175]:
+                            - strong [ref=e2176]: heap
+                            - text: "-- The heap to traverse"
+                        - listitem [ref=e2177]:
+                          - paragraph [ref=e2178]:
+                            - strong [ref=e2179]: walker_func
+                            - text: "-- The walker to trigger on each block of the heap"
+                        - listitem [ref=e2180]:
+                          - paragraph [ref=e2181]:
+                            - strong [ref=e2182]: user_data
+                            - text: "-- Opaque pointer to user defined data"
+              - generic [ref=e2183]:
+                - term [ref=e2184]:
+                  - generic [ref=e2185]: size_t
+                  - generic [ref=e2186]: multi_heap_get_full_block_size
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e2188] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e2190]: heap
+                  - text: ","
+                  - generic [ref=e2191]: void
+                  - generic [ref=e2192]: "*"
+                  - generic [ref=e2193]: p
+                  - text: )
+                  - link "" [ref=e2194] [cursor=pointer]:
+                    - /url: "#_CPPv430multi_heap_get_full_block_size19multi_heap_handle_tPv"
+                - definition
+              - generic [ref=e2195]:
+                - term [ref=e2196]:
+                  - generic [ref=e2197]: void
+                  - generic [ref=e2198]: "*"
+                  - generic [ref=e2199]: multi_heap_find_containing_block
+                  - text: (
+                  - link "multi_heap_handle_t" [ref=e2201] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                  - generic [ref=e2203]: heap
+                  - text: ","
+                  - generic [ref=e2204]: void
+                  - generic [ref=e2205]: "*"
+                  - generic [ref=e2206]: ptr
+                  - text: )
+                  - link "" [ref=e2207] [cursor=pointer]:
+                    - /url: "#_CPPv432multi_heap_find_containing_block19multi_heap_handle_tPv"
+                - definition [ref=e2208]:
+                  - paragraph [ref=e2209]: Function walking through a given heap and returning the pointer to the allocated block containing the pointer passed as parameter.
+                  - generic [ref=e2210]:
+                    - paragraph [ref=e2211]:  Note
+                    - paragraph [ref=e2212]: The heap parameter must be valid and the pointer parameter must belong to a block of allocated memory. The app will crash with an assertion failure if at least one of the parameter is invalid.
+                  - generic [ref=e2213]:
+                    - term [ref=e2214]:
+                      - text: Parameters
+                      - generic [ref=e2215]: ":"
+                    - definition [ref=e2216]:
+                      - list [ref=e2217]:
+                        - listitem [ref=e2218]:
+                          - paragraph [ref=e2219]:
+                            - strong [ref=e2220]: heap
+                            - text: "-- The heap to walk through"
+                        - listitem [ref=e2221]:
+                          - paragraph [ref=e2222]:
+                            - strong [ref=e2223]: ptr
+                            - text: "-- The pointer to find the allocated block of"
+                    - term [ref=e2224]:
+                      - text: Returns
+                      - generic [ref=e2225]: ":"
+                    - definition [ref=e2226]:
+                      - paragraph [ref=e2227]: Pointer to the allocated block containing the pointer ptr
+            - generic [ref=e2228]:
+              - heading [level=3] [ref=e2229]:
+                - text: Structures
+                - link "" [ref=e2230] [cursor=pointer]:
+                  - /url: "#id9"
+              - generic [ref=e2231]:
+                - term [ref=e2232]:
+                  - generic [ref=e2233]: struct
+                  - generic [ref=e2234]: multi_heap_info_t
+                  - link "" [ref=e2236] [cursor=pointer]:
+                    - /url: "#_CPPv417multi_heap_info_t"
+                - definition [ref=e2237]:
+                  - paragraph [ref=e2238]: Structure to access heap metadata via multi_heap_get_info.
+                  - generic [ref=e2239]:
+                    - paragraph [ref=e2240]: Public Members
+                    - generic [ref=e2241]:
+                      - term [ref=e2242]:
+                        - generic [ref=e2243]: size_t
+                        - generic [ref=e2244]: total_free_bytes
+                        - link "" [ref=e2246] [cursor=pointer]:
+                          - /url: "#_CPPv4N17multi_heap_info_t16total_free_bytesE"
+                      - definition [ref=e2247]:
+                        - paragraph [ref=e2248]: Total free bytes in the heap. Equivalent to multi_free_heap_size().
+                    - generic [ref=e2249]:
+                      - term [ref=e2250]:
+                        - generic [ref=e2251]: size_t
+                        - generic [ref=e2252]: total_allocated_bytes
+                        - link "" [ref=e2254] [cursor=pointer]:
+                          - /url: "#_CPPv4N17multi_heap_info_t21total_allocated_bytesE"
+                      - definition [ref=e2255]:
+                        - paragraph [ref=e2256]: Total bytes allocated to data in the heap.
+                    - generic [ref=e2257]:
+                      - term [ref=e2258]:
+                        - generic [ref=e2259]: size_t
+                        - generic [ref=e2260]: largest_free_block
+                        - link "" [ref=e2262] [cursor=pointer]:
+                          - /url: "#_CPPv4N17multi_heap_info_t18largest_free_blockE"
+                      - definition [ref=e2263]:
+                        - paragraph [ref=e2264]: Size of the largest free block in the heap. This is the largest malloc-able size.
+                    - generic [ref=e2265]:
+                      - term [ref=e2266]:
+                        - generic [ref=e2267]: size_t
+                        - generic [ref=e2268]: minimum_free_bytes
+                        - link "" [ref=e2270] [cursor=pointer]:
+                          - /url: "#_CPPv4N17multi_heap_info_t18minimum_free_bytesE"
+                      - definition [ref=e2271]:
+                        - paragraph [ref=e2272]: Lifetime minimum free heap size. Equivalent to multi_minimum_free_heap_size().
+                    - generic [ref=e2273]:
+                      - term [ref=e2274]:
+                        - generic [ref=e2275]: size_t
+                        - generic [ref=e2276]: allocated_blocks
+                        - link "" [ref=e2278] [cursor=pointer]:
+                          - /url: "#_CPPv4N17multi_heap_info_t16allocated_blocksE"
+                      - definition [ref=e2279]:
+                        - paragraph [ref=e2280]: Number of (variable size) blocks allocated in the heap.
+                    - generic [ref=e2281]:
+                      - term [ref=e2282]:
+                        - generic [ref=e2283]: size_t
+                        - generic [ref=e2284]: free_blocks
+                        - link "" [ref=e2286] [cursor=pointer]:
+                          - /url: "#_CPPv4N17multi_heap_info_t11free_blocksE"
+                      - definition [ref=e2287]:
+                        - paragraph [ref=e2288]: Number of (variable size) free blocks in the heap.
+                    - generic [ref=e2289]:
+                      - term [ref=e2290]:
+                        - generic [ref=e2291]: size_t
+                        - generic [ref=e2292]: total_blocks
+                        - link "" [ref=e2294] [cursor=pointer]:
+                          - /url: "#_CPPv4N17multi_heap_info_t12total_blocksE"
+                      - definition [ref=e2295]:
+                        - paragraph [ref=e2296]: Total number of (variable size) blocks in the heap.
+            - generic [ref=e2297]:
+              - heading [level=3] [ref=e2298]:
+                - text: Type Definitions
+                - link "" [ref=e2299] [cursor=pointer]:
+                  - /url: "#id10"
+              - generic [ref=e2300]:
+                - term [ref=e2301]:
+                  - generic [ref=e2302]: typedef
+                  - generic [ref=e2303]: struct
+                  - generic [ref=e2304]: multi_heap_info
+                  - generic [ref=e2305]: "*"
+                  - generic [ref=e2306]: multi_heap_handle_t
+                  - link "" [ref=e2308] [cursor=pointer]:
+                    - /url: "#_CPPv419multi_heap_handle_t"
+                - definition [ref=e2309]:
+                  - paragraph [ref=e2310]: Opaque handle to a registered heap.
+              - generic [ref=e2311]:
+                - term [ref=e2312]:
+                  - generic [ref=e2313]: typedef
+                  - generic [ref=e2314]: bool
+                  - generic [ref=e2315]: (
+                  - generic [ref=e2316]: "*"
+                  - generic [ref=e2317]: multi_heap_walker_cb_t
+                  - generic [ref=e2319]: )
+                  - generic [ref=e2320]: (
+                  - generic [ref=e2321]: void
+                  - generic [ref=e2322]: "*"
+                  - generic [ref=e2323]: block_ptr
+                  - generic [ref=e2324]: ","
+                  - generic [ref=e2325]: size_t
+                  - generic [ref=e2326]: block_size
+                  - generic [ref=e2327]: ","
+                  - generic [ref=e2328]: int
+                  - generic [ref=e2329]: block_used
+                  - generic [ref=e2330]: ","
+                  - generic [ref=e2331]: void
+                  - generic [ref=e2332]: "*"
+                  - generic [ref=e2333]: user_data
+                  - generic [ref=e2334]: )
+                  - link "" [ref=e2335] [cursor=pointer]:
+                    - /url: "#_CPPv422multi_heap_walker_cb_t"
+                - definition [ref=e2336]:
+                  - paragraph [ref=e2337]: Callback called when walking the given heap blocks of memory.
+                  - generic [ref=e2338]:
+                    - term [ref=e2339]:
+                      - text: Param block_ptr
+                      - generic [ref=e2340]: ":"
+                    - definition [ref=e2341]:
+                      - paragraph [ref=e2342]: Pointer to the block data
+                    - term [ref=e2343]:
+                      - text: Param block_size
+                      - generic [ref=e2344]: ":"
+                    - definition [ref=e2345]:
+                      - paragraph [ref=e2346]: The size of the block
+                    - term [ref=e2347]:
+                      - text: Param block_used
+                      - generic [ref=e2348]: ":"
+                    - definition [ref=e2349]:
+                      - paragraph [ref=e2350]: "Block status. 0: free, 1: allocated"
+                    - term [ref=e2351]:
+                      - text: Param user_data
+                      - generic [ref=e2352]: ":"
+                    - definition [ref=e2353]:
+                      - paragraph [ref=e2354]: Opaque pointer to user defined data
+                    - term [ref=e2355]:
+                      - text: Return
+                      - generic [ref=e2356]: ":"
+                    - definition [ref=e2357]:
+                      - paragraph [ref=e2358]: True if the walker is expected to continue the heap traversal False if the walker is expected to stop the traversal of the heap
+        - generic [ref=e2359]:
+          - separator [ref=e2360]
+          - paragraph [ref=e2361]:
+            - strong [ref=e2362]: Was this page helpful?
+          - paragraph [ref=e2363]:
+            - button [ref=e2364] [cursor=pointer]
+            - button [ref=e2367] [cursor=pointer]
+      - generic [ref=e2370]:
+        - navigation "Footer" [ref=e2371]:
+          - link "Previous" [ref=e2372] [cursor=pointer]:
+            - /url: freertos_additions.html
+            - generic [aria-hidden] [ref=e2373]: 
+            - text: Previous
+          - link "Next" [ref=e2374] [cursor=pointer]:
+            - /url: mm.html
+            - text: Next
+            - generic [aria-hidden] [ref=e2375]: 
+        - separator [ref=e2376]
+        - contentinfo [ref=e2377]:
+          - paragraph [ref=e2378]: © Copyright 2016 - 2026, Espressif Systems (Shanghai) Co., Ltd.
+        - list [ref=e2379]:
+          - listitem [ref=e2380]:
+            - text: Built with
+            - link "Sphinx" [ref=e2381] [cursor=pointer]:
+              - /url: http://sphinx-doc.org/
+            - text: using a
+            - link "theme" [ref=e2382] [cursor=pointer]:
+              - /url: https://github.com/espressif/sphinx_idf_theme
+            - text: based on
+            - link "Read the Docs Sphinx Theme" [ref=e2383] [cursor=pointer]:
+              - /url: https://github.com/readthedocs/sphinx_rtd_theme
+            - text: .
+          - listitem [ref=e2384]:
+            - link "Download HTML" [ref=e2385] [cursor=pointer]:
+              - /url: ../../esp-idf-en-v6.1.zip

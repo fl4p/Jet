@@ -1,0 +1,1 @@
+[   59915ms] [ERROR] Blocked script execution in 'https://raw.githubusercontent.com/espressif/esp-idf/v5.4.4/components/heap/heap_caps.c' because the document's frame is sandboxed and the 'allow-scripts' permission is not set. @ https://raw.githubusercontent.com/espressif/esp-idf/v5.4.4/components/heap/heap_caps.c:0

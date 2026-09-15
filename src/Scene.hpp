@@ -10,7 +10,7 @@
 #include "JetConfig.hpp"
 #include "PostFX.hpp"
 #include "Sprite2D.hpp"
-#include "QueueArena.hpp"   // JET_QUEUE_ARENA + QueueVec (an alias for std::vector when the flag is 0)
+#include "QueueCaps.hpp"   // JET_QUEUE_CAPS + QueueVec (an alias for std::vector when the flag is 0)
 
 namespace Renderer {
 
@@ -191,20 +191,21 @@ public:
     const void* queueStorage() const { return renderQueue.data(); }
     /// @brief Storage address of the lane-1 render queue (multi-core prepareFrame placement diagnostics).
     const void* lane1QueueStorage() const { return renderQueue.data() + lane1Begin; }
-    /// @name JET_QUEUE_ARENA placement diagnostics. Always callable; all zero / nullptr when the flag
-    ///       is 0 or when the arena could not be had and the per-vector fallback is carrying the frame.
+    /// @name JET_QUEUE_CAPS placement diagnostics. Always callable; all zero when the flag is 0.
+    ///       These report what HAPPENED, not what was asked for -- a non-zero internal figure is not
+    ///       a promise that every queue is placed. Compare the two byte counts.
     /// @{
-    /// @brief Bytes in the single explicit-capability block behind the five queues.
-    size_t queueArenaSize() const;
-    /// @brief Bytes spent on alignment rather than on elements: inter-span padding, plus any
-    ///        over-allocation needed to align the block itself (heap_caps_malloc promises only its
-    ///        own alignment). Both are 0 in every layout measured so far.
-    size_t queueArenaPadding() const;
-    /// @brief Base address of the block, so a caller can ask esp_ptr_internal() about ALL five queues at once.
-    const void* queueArenaBase() const;
-    /// @brief Times a queue outgrew its arena slice and took general-heap storage instead. Must stay 0:
-    ///        a spilled span is placed by the allocator again, which is the thing the arena exists to stop.
-    uint32_t queueArenaSpills() const;
+    /// @brief Bytes across the five queues whose storage came from the capability path (internal RAM).
+    size_t queueInternalBytes() const;
+    /// @brief Bytes across the five queues, wherever their storage actually lives. Equal to
+    ///        queueInternalBytes() exactly when every queue is placed.
+    size_t queueBytes() const;
+    /// @brief Times a queue was refused internal RAM and took a general-heap block instead. Must stay
+    ///        0: a fallen-back queue is placed by the allocator again, which is what this exists to stop.
+    uint32_t queueFallbacks() const;
+    /// @brief Times a queue's storage was (re)allocated. One per queue after reserveQueues is normal;
+    ///        anything more means an allocation happened in the middle of a frame.
+    uint32_t queueReallocs() const;
     /// @}
 
     /// @brief Enable or disable per-frame framebuffer clearing.
@@ -473,18 +474,14 @@ private:
     QueueVec<int32_t> renderOrder;
     QueueVec<int32_t> bandOrder[MaxBandLists];   // buildBandLists() output
     int bandListRows = 0;                           // rows per band the lists were built for (0 = none)
-    int queueBandLists = 0;                         // reserveQueues' bandLists, remembered so a growth re-slices the same layout
     // Size (or re-size) the five queues for n triangles. One place, so reserveQueues and the
     // overflow path cannot drift apart about what "sized" means.
     void sizeQueues(size_t n, int bandLists);
-#if JET_QUEUE_ARENA
-    JetArenaBlock queueArena;          // the ONE block; see QueueArena.hpp for why it exists
-    size_t queueArenaPad = 0;          // bytes of it lost to inter-span alignment padding
-    /// @brief Allocate a block for n triangles + bandLists band lists and re-point all five spans at
-    ///        it, carrying their contents over. Leaves the current arena untouched and returns false
-    ///        (after saying so, with the size) if the block cannot be had -- the caller then falls
-    ///        back to the per-vector path rather than run with a half-built queue.
-    bool allocQueueArena(size_t n, int bandLists);
+#if JET_QUEUE_CAPS
+    // INSIDE the guard on purpose. A member added outside it changes the offsets of every member
+    // after it in a flag-OFF build -- silently, because padding can absorb it and leave sizeof(Scene)
+    // unchanged. Measured on Xtensa: `camera` moved 1124 -> 1128 (flat) with sizeof identical.
+    int queueBandLists = 0;            // reserveQueues' bandLists, remembered so a growth re-sizes the same set
 #endif
 
     Camera* camera;

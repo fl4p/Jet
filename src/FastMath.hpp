@@ -59,14 +59,15 @@
 // that same point got all five sizes with an explicit MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT, first try.
 // A render queue in PSRAM costs that project 6-9 fps mesh-bound (~1 fps column-bound).
 //
-// JET_QUEUE_ARENA=1 replaces the five with ONE block asked for by capability and sliced into aligned
-// sub-spans (src/QueueArena.hpp). If the block cannot be had it says so, with the size, and falls back
-// to the per-vector path: a silent PSRAM landing becomes a visible outcome.
+// JET_QUEUE_CAPS=1 asks for each of the five BY CAPABILITY instead (src/QueueCaps.hpp). The reason a
+// capability request reaches memory malloc cannot is a gap in MALLOC_CAP_DEFAULT, not the threshold --
+// the header derives it from IDF source. If a queue cannot be placed internally it says so, with the
+// size, and takes a general-heap block: a silent PSRAM landing becomes a visible outcome.
 //
-// Default 0: this changes where a queue lives and how an overflow is reported, and a project that is
+// Default 0: this changes where a queue lives and how a failure is reported, and a project that is
 // not placement-bound should not have that decided for it. No existing build changes.
-#ifndef JET_QUEUE_ARENA
-#define JET_QUEUE_ARENA 0
+#ifndef JET_QUEUE_CAPS
+#define JET_QUEUE_CAPS 0
 #endif
 
 // Optionally define USE_ESP_DSP before including this header to enable DSP-optimized dot product
