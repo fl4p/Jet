@@ -29,6 +29,28 @@
 #define PERF_CRITICAL_TEXTURED
 #endif
 
+// The three hottest FLASH-resident Scene functions on the S3, measured with the sampling profiler
+// (997 Hz, esp32-perf x1-flat-444, 2026-09-15): prepareFrame 2.6 % of core 0 self time at a 34.7 %
+// instruction-fetch stall share and 4,390 bytes of code, cullObject 2.0 % / 15.9 % / 2,306 B,
+// rasterizeBandImpl 1.7 % / 17.6 % / 1,438 B. ~8.1 KB total.
+//
+// Size is the thing to rank by, NOT the stall share. Measured the same day on the same project: a
+// 148-byte loop moved to IRAM gained 0.00 fps while a 272-byte one gained +0.75, and the smaller
+// one had shown a perfectly convincing 14.3 % stall share -- a hardware stall counter charges an
+// interval to the PC where it ENDED, so a short function standing behind a slow one inherits
+// stalls it never caused. valley_sky_rows (87 B) shows 32.7 % here and is not a candidate.
+//
+// Default 0: this costs D/IRAM, which on the S3 is the same region as the framebuffer, and a
+// project that is not frame-rate bound should not pay it. No existing build changes.
+#ifndef JET_SCENE_HOT_IRAM
+#define JET_SCENE_HOT_IRAM 0
+#endif
+#if JET_SCENE_HOT_IRAM
+#define PERF_CRITICAL_SCENE PERF_CRITICAL
+#else
+#define PERF_CRITICAL_SCENE
+#endif
+
 // Optionally define USE_ESP_DSP before including this header to enable DSP-optimized dot product
 //#define USE_ESP_DSP 1
 

@@ -4,6 +4,7 @@
 #include "BlendSpans.hpp"
 #include "WireSwap565.hpp"
 #include "JetConfig.hpp"
+#include "FastMath.hpp"   // PERF_CRITICAL_SCENE (JET_SCENE_HOT_IRAM)
 #if JET_PROFILE
 #include "JetProf.hpp"
 #endif
@@ -96,7 +97,7 @@ static inline uint16_t sceneLambertDiffuse(const Vector3& N, const Vector3& L,
 #endif
 
 // Returns true if the object's AABB is entirely outside the view frustum.
-bool Scene::cullObject(Object* obj,
+bool PERF_CRITICAL_SCENE Scene::cullObject(Object* obj,
                        int32_t camCosX, int32_t camSinX,
                        int32_t camCosY, int32_t camSinY,
                        int32_t camCosZ, int32_t camSinZ) const {
@@ -699,7 +700,7 @@ void Scene::prepareObjects(PrepareLane& L, size_t first, size_t last) {
     }
 }
 
-void Scene::prepareFrame() {
+void PERF_CRITICAL_SCENE Scene::prepareFrame() {
     if (!camera) return;
 #if JET_PROFILE
     uint32_t jp0 = jet_prof_now();
@@ -1014,7 +1015,7 @@ int Scene::rasterizeBandInto(int yMin, int yMax, uint16_t* framebufferBase, int3
     return rasterizeBandImpl(yMin, yMax, nullptr, framebufferBase, keyMin, keyMax, false);
 }
 
-int Scene::rasterizeBandImpl(int yMin, int yMax, uint8_t* triangleFlags, uint16_t* framebufferBase,
+int PERF_CRITICAL_SCENE Scene::rasterizeBandImpl(int yMin, int yMax, uint8_t* triangleFlags, uint16_t* framebufferBase,
                              int32_t keyMin, int32_t keyMax, bool profile) {
 #if JET_PROFILE
     const uint32_t jp0 = profile ? jet_prof_now() : 0;
