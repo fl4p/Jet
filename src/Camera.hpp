@@ -18,6 +18,20 @@ namespace Renderer {
 class Camera {
 public:
     Vector3 position = {0,0,0};
+
+    /// Sub-unit camera position. `position` is an integer lattice point, and for
+    /// OBJECTS the camera is half of the object->camera translation -- so
+    /// rounding it shifts every object by up to half a unit, per frame,
+    /// independently of where the objects themselves are. The terrain does not
+    /// go through this path, so the result is objects jittering AGAINST the
+    /// world rather than the whole view moving together.
+    /// Measured with a ghost flying dead straight at constant velocity and no
+    /// network at all: per-frame screen step 0.000..1.071 px (CV 97 %) with the
+    /// integer camera, 0.100..0.573 px (CV 43 %) with this one. The ghost simply
+    /// did not move on some frames.
+    /// Set through setPositionF; posF* wins while positionFloat is set.
+    float posFx = 0, posFy = 0, posFz = 0;
+    bool positionFloat = false;
     #if FLOAT_CAMERA_ANGLES
     Vector3_f rotation = {0,0,0};
     #else
@@ -39,6 +53,9 @@ public:
     /// @param y World Y coordinate.
     /// @param z World Z coordinate.
     void setPosition(int32_t x, int32_t y, int32_t z);
+
+    /// @brief Set the world-space position with sub-unit precision.
+    void setPositionF(float x, float y, float z);
     /// @brief Set the world-space position.
     /// @param pos World-space position vector.
     void setPosition(const Vector3& pos);

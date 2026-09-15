@@ -1422,9 +1422,17 @@ void PERF_CRITICAL Scene::renderObject(PrepareLane& L, Object* obj,
     // world together, which is not what a single object jittering against the
     // terrain looks like.
     const int32_t iDx = objPos.x - camPos.x, iDy = objPos.y - camPos.y, iDz = objPos.z - camPos.z;
-    const float fDx = obj->positionFloat ? (obj->posFx - (float)camPos.x) : (float)iDx;
-    const float fDy = obj->positionFloat ? (obj->posFy - (float)camPos.y) : (float)iDy;
-    const float fDz = obj->positionFloat ? (obj->posFz - (float)camPos.z) : (float)iDz;
+    // BOTH ENDS, or neither is worth doing: the translation is object MINUS
+    // camera, so rounding either one quantizes the result. Rounding the camera
+    // is the worse of the two, because it moves every object at once while the
+    // terrain -- which does not come through here -- stays put.
+    const float cX = camera->positionFloat ? camera->posFx : (float)camPos.x;
+    const float cY = camera->positionFloat ? camera->posFy : (float)camPos.y;
+    const float cZ = camera->positionFloat ? camera->posFz : (float)camPos.z;
+    const bool anyF = obj->positionFloat || camera->positionFloat;
+    const float fDx = anyF ? ((obj->positionFloat ? obj->posFx : (float)objPos.x) - cX) : (float)iDx;
+    const float fDy = anyF ? ((obj->positionFloat ? obj->posFy : (float)objPos.y) - cY) : (float)iDy;
+    const float fDz = anyF ? ((obj->positionFloat ? obj->posFz : (float)objPos.z) - cZ) : (float)iDz;
     const float fTx = fCamM00*fDx + fCamM01*fDy + fCamM02*fDz;
     const float fTy = fCamM10*fDx + fCamM11*fDy + fCamM12*fDz;
     const float fTz = fCamM20*fDx + fCamM21*fDy + fCamM22*fDz;

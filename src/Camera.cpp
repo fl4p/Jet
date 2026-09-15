@@ -16,12 +16,26 @@ namespace Renderer
 
     void Camera::setPosition(int32_t x, int32_t y, int32_t z)
     {
+        positionFloat = false;      // a deliberate return to the lattice
         position.assign(x, y, z);
     }
 
     void Camera::setPosition(const Vector3 &pos)
     {
+        positionFloat = false;
         position.assign(pos);
+    }
+
+    // The integer position is kept in step because culling, the far pre-cull and
+    // every distance test read it; only the per-vertex object translation reads
+    // the float triple. Rounded, not truncated: callers were passing (int)cam_x,
+    // which biases the whole view up to a unit toward the origin on top of the
+    // quantization.
+    void Camera::setPositionF(float x, float y, float z)
+    {
+        positionFloat = true;
+        posFx = x; posFy = y; posFz = z;
+        position.assign((int32_t)lroundf(x), (int32_t)lroundf(y), (int32_t)lroundf(z));
     }
 
     void Camera::setRotation(int32_t rotX, int32_t rotY, int32_t rotZ)
