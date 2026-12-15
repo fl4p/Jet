@@ -245,6 +245,12 @@ void Scene::reserveQueues(size_t n) {
 #if TEXTURE_MAPPING
     textureQueue.reserve(n);
 #endif
+    // lane 1 of a split prepareFrame emits about half the frame
+    lane1Queue.reserve(n / 2);
+    lane1Buckets.reserve(n / 2);
+    lane1YSpan.reserve(n);
+    lanes[1].transformedVertices.reserve(256);
+    lanes[0].transformedVertices.reserve(256);
 }
 
 void Scene::buildBandLists(int bandRows) {
@@ -549,6 +555,122 @@ void PERF_CRITICAL Scene::clearBuffers() {
     }
 }
 
+// The per-object part of prepareFrame for objects [first, last): cull, fade, LOD pick, transform and emit into lane L.
+// Reads the frame state prepareFrame set up (camera matrix, cull planes, prepCam) and writes only L and the objects.
+void Scene::prepareObjects(PrepareLane& L, size_t first, size_t last) {
+    const int32_t camCosX = prepCam[0], camSinX = prepCam[1], camCosY = prepCam[2], camSinY = prepCam[3], camCosZ = prepCam[4], camSinZ = prepCam[5];
+    for (size_t oi = first; oi < last; ++oi) {
+        Object* obj = objects[oi];
+        if (!obj->enabled) continue;
+        if (obj->triangles.empty() && obj->lodMeshes.empty()) continue;   // nothing to draw: skip the per-object setup
+        // 1) Quick sphere far-cull before the expensive 8-corner AABB test.
+        //    distSq to the object centre is computed unconditionally so it
+        //    is also available for the fade ramps and LOD pick below,
+        //    replacing the old lazy-compute block. The conservative sphere
+        //    radius used is the object's longest bounding-box dimension
+        //    (always >= the true bounding-sphere radius — never drops a
+        //    visible object).
+        uint8_t objAlpha = 255;
+        const int32_t _ocx = (obj->position.x + obj->centreVolume.x) - camera->position.x;
+        const int32_t _ocy = (obj->position.y + obj->centreVolume.y) - camera->position.y;
+        const int32_t _ocz = (obj->position.z + obj->centreVolume.z) - camera->position.z;
+        int64_t distSq = (int64_t)_ocx*_ocx + (int64_t)_ocy*_ocy + (int64_t)_ocz*_ocz;
+        int32_t dist   = -1;
+        {
+            const int32_t maxExtent = std::max({
+                obj->boundingBoxMax.x - obj->boundingBoxMin.x,
+                obj->boundingBoxMax.y - obj->boundingBoxMin.y,
+                obj->boundingBoxMax.z - obj->boundingBoxMin.z});
+            const int64_t farCutoff = static_cast<int64_t>(camera->farPlane) + maxExtent;
+            if (distSq > farCutoff * farCutoff) continue;
+        }
+        // 2) Object-level AABB frustum cull (all 8 corners; full rotation).
+        if (cullObject(obj, camCosX, camSinX, camCosY, camSinY, camCosZ, camSinZ))
+            continue;
+        // 3) Per-object distance fade (two ramps, multiplied):
+        //     - fadeFar > 0:   close=opaque, far=invisible (decor fade-out).
+        //     - appearFar > 0: close=invisible, far=opaque (LOD impostor
+        //                      that pops in at distance).
+        //     Both can be combined on the same object if you want a
+        //     visibility "band" — opaque only between two distances.
+        //     fadeFar==0 / appearFar==0 disable the respective ramp.
+        //     Distance is measured in world space from the camera to the
+        //     object's centre (position + centreVolume). Beyond fadeFar
+        //     OR closer than appearNear the object is skipped entirely
+        //     (no transform, no per-tri work), so this is a real perf
+        //     win not just a visual fade.
+        // distSq is always valid here (computed above for the sphere pre-cull).
+        if (obj->fadeFar > 0 || obj->appearFar > 0) {
+            if (obj->fadeFar > 0) {
+                const int64_t farSq = (int64_t)obj->fadeFar * obj->fadeFar;
+                if (distSq >= farSq) continue; // fully past fade-out — skip
+                const int64_t nearSq = (int64_t)obj->fadeNear * obj->fadeNear;
+                if (distSq > nearSq && obj->fadeFar > obj->fadeNear) {
+                    if (dist < 0) dist = (int32_t)sqrtf((float)distSq);
+                    const int32_t span = obj->fadeFar - obj->fadeNear;
+                    const int32_t over = dist - obj->fadeNear;
+                    int32_t a = 255 - (over * 255) / span;
+                    if (a < 0) a = 0;
+                    if (a > 255) a = 255;
+                    objAlpha = (uint8_t)((objAlpha * a) / 255);
+                }
+            }
+
+            // Appear-in ramp (LOD impostor).
+            if (obj->appearFar > 0) {
+                const int64_t nearSq = (int64_t)obj->appearNear * obj->appearNear;
+                if (distSq <= nearSq) continue; // still too close — skip
+                const int64_t farSq = (int64_t)obj->appearFar * obj->appearFar;
+                if (distSq < farSq && obj->appearFar > obj->appearNear) {
+                    if (dist < 0) dist = (int32_t)sqrtf((float)distSq);
+                    const int32_t span = obj->appearFar - obj->appearNear;
+                    const int32_t over = dist - obj->appearNear;
+                    int32_t a = (over * 255) / span;
+                    if (a < 0) a = 0;
+                    if (a > 255) a = 255;
+                    objAlpha = (uint8_t)((objAlpha * a) / 255);
+                }
+                // distSq >= farSq: fully appeared, multiplier already 255.
+            }
+
+            if (objAlpha == 0) continue;
+        }
+
+        // 1c) Global LOD pick. The head Object IS LOD 0; entries in
+        //     obj->lodMeshes are LOD 1, 2, ... in order. Beyond the last
+        //     available LOD: cull (default) or clamp (`lodPersist`).
+        //     The picked Object* contributes ONLY mesh data; the head's
+        //     transform / flags / AABB / fade ramps still drive the draw.
+        Object* meshSource = obj;
+        if (lodScale > 0) {
+            if (dist < 0 && distSq >= 0) dist = (int32_t)sqrtf((float)distSq);
+            int32_t level = (dist < 0 ? 0 : dist / lodScale);
+            level += (int32_t)lodBias + (int32_t)obj->lodBias;
+            if (level < 0) level = 0;
+
+            const int availableLODs = (int)obj->lodMeshes.size();
+            if (level == 0) {
+                meshSource = obj;
+            } else if (level <= availableLODs) {
+                Object* candidate = obj->lodMeshes[level - 1];
+                meshSource = candidate ? candidate : obj;
+            } else if (obj->lodPersist) {
+                if (availableLODs > 0) {
+                    Object* candidate = obj->lodMeshes[availableLODs - 1];
+                    meshSource = candidate ? candidate : obj;
+                }
+                // else: no LOD chain at all, draw the head as-is.
+            } else {
+                continue; // ran out of LODs and not persisting → cull.
+            }
+        }
+
+        // 2) Transform + project + per-triangle cull, push into renderQueue
+        renderObject(L, obj, camCosX, camSinX, camCosY, camSinY, camCosZ, camSinZ, objAlpha, meshSource);
+        ++L.drawnObjs;
+    }
+}
+
 void Scene::prepareFrame() {
     if (!camera) return;
 #if JET_PROFILE
@@ -676,117 +798,44 @@ void Scene::prepareFrame() {
 #if TEXTURE_MAPPING
     textureQueue.clear();
 #endif
-    int drawnObjs = 0;
-
-    for (auto obj : objects) {
-        if (!obj->enabled) continue;
-        if (obj->triangles.empty() && obj->lodMeshes.empty()) continue;   // nothing to draw: skip the per-object setup
-        // 1) Quick sphere far-cull before the expensive 8-corner AABB test.
-        //    distSq to the object centre is computed unconditionally so it
-        //    is also available for the fade ramps and LOD pick below,
-        //    replacing the old lazy-compute block. The conservative sphere
-        //    radius used is the object's longest bounding-box dimension
-        //    (always >= the true bounding-sphere radius — never drops a
-        //    visible object).
-        uint8_t objAlpha = 255;
-        const int32_t _ocx = (obj->position.x + obj->centreVolume.x) - camera->position.x;
-        const int32_t _ocy = (obj->position.y + obj->centreVolume.y) - camera->position.y;
-        const int32_t _ocz = (obj->position.z + obj->centreVolume.z) - camera->position.z;
-        int64_t distSq = (int64_t)_ocx*_ocx + (int64_t)_ocy*_ocy + (int64_t)_ocz*_ocz;
-        int32_t dist   = -1;
-        {
-            const int32_t maxExtent = std::max({
-                obj->boundingBoxMax.x - obj->boundingBoxMin.x,
-                obj->boundingBoxMax.y - obj->boundingBoxMin.y,
-                obj->boundingBoxMax.z - obj->boundingBoxMin.z});
-            const int64_t farCutoff = static_cast<int64_t>(camera->farPlane) + maxExtent;
-            if (distSq > farCutoff * farCutoff) continue;
-        }
-        // 2) Object-level AABB frustum cull (all 8 corners; full rotation).
-        if (cullObject(obj, camCosX, camSinX, camCosY, camSinY, camCosZ, camSinZ))
-            continue;
-        // 3) Per-object distance fade (two ramps, multiplied):
-        //     - fadeFar > 0:   close=opaque, far=invisible (decor fade-out).
-        //     - appearFar > 0: close=invisible, far=opaque (LOD impostor
-        //                      that pops in at distance).
-        //     Both can be combined on the same object if you want a
-        //     visibility "band" — opaque only between two distances.
-        //     fadeFar==0 / appearFar==0 disable the respective ramp.
-        //     Distance is measured in world space from the camera to the
-        //     object's centre (position + centreVolume). Beyond fadeFar
-        //     OR closer than appearNear the object is skipped entirely
-        //     (no transform, no per-tri work), so this is a real perf
-        //     win not just a visual fade.
-        // distSq is always valid here (computed above for the sphere pre-cull).
-        if (obj->fadeFar > 0 || obj->appearFar > 0) {
-            if (obj->fadeFar > 0) {
-                const int64_t farSq = (int64_t)obj->fadeFar * obj->fadeFar;
-                if (distSq >= farSq) continue; // fully past fade-out — skip
-                const int64_t nearSq = (int64_t)obj->fadeNear * obj->fadeNear;
-                if (distSq > nearSq && obj->fadeFar > obj->fadeNear) {
-                    if (dist < 0) dist = (int32_t)sqrtf((float)distSq);
-                    const int32_t span = obj->fadeFar - obj->fadeNear;
-                    const int32_t over = dist - obj->fadeNear;
-                    int32_t a = 255 - (over * 255) / span;
-                    if (a < 0) a = 0;
-                    if (a > 255) a = 255;
-                    objAlpha = (uint8_t)((objAlpha * a) / 255);
-                }
-            }
-
-            // Appear-in ramp (LOD impostor).
-            if (obj->appearFar > 0) {
-                const int64_t nearSq = (int64_t)obj->appearNear * obj->appearNear;
-                if (distSq <= nearSq) continue; // still too close — skip
-                const int64_t farSq = (int64_t)obj->appearFar * obj->appearFar;
-                if (distSq < farSq && obj->appearFar > obj->appearNear) {
-                    if (dist < 0) dist = (int32_t)sqrtf((float)distSq);
-                    const int32_t span = obj->appearFar - obj->appearNear;
-                    const int32_t over = dist - obj->appearNear;
-                    int32_t a = (over * 255) / span;
-                    if (a < 0) a = 0;
-                    if (a > 255) a = 255;
-                    objAlpha = (uint8_t)((objAlpha * a) / 255);
-                }
-                // distSq >= farSq: fully appeared, multiplier already 255.
-            }
-
-            if (objAlpha == 0) continue;
-        }
-
-        // 1c) Global LOD pick. The head Object IS LOD 0; entries in
-        //     obj->lodMeshes are LOD 1, 2, ... in order. Beyond the last
-        //     available LOD: cull (default) or clamp (`lodPersist`).
-        //     The picked Object* contributes ONLY mesh data; the head's
-        //     transform / flags / AABB / fade ramps still drive the draw.
-        Object* meshSource = obj;
-        if (lodScale > 0) {
-            if (dist < 0 && distSq >= 0) dist = (int32_t)sqrtf((float)distSq);
-            int32_t level = (dist < 0 ? 0 : dist / lodScale);
-            level += (int32_t)lodBias + (int32_t)obj->lodBias;
-            if (level < 0) level = 0;
-
-            const int availableLODs = (int)obj->lodMeshes.size();
-            if (level == 0) {
-                meshSource = obj;
-            } else if (level <= availableLODs) {
-                Object* candidate = obj->lodMeshes[level - 1];
-                meshSource = candidate ? candidate : obj;
-            } else if (obj->lodPersist) {
-                if (availableLODs > 0) {
-                    Object* candidate = obj->lodMeshes[availableLODs - 1];
-                    meshSource = candidate ? candidate : obj;
-                }
-                // else: no LOD chain at all, draw the head as-is.
-            } else {
-                continue; // ran out of LODs and not persisting → cull.
-            }
-        }
-
-        // 2) Transform + project + per-triangle cull, push into renderQueue
-        renderObject(obj, camCosX, camSinX, camCosY, camSinY, camCosZ, camSinZ, objAlpha, meshSource);
-        ++drawnObjs;
+    // lanes: lane 0 = the queue members, lane 1 = its own vectors (appended after the parallel part)
+    lanes[0].renderQueue = &renderQueue; lanes[0].renderBuckets = &renderBuckets; lanes[0].renderYSpan = &renderYSpan;
+    lanes[1].renderQueue = &lane1Queue;  lanes[1].renderBuckets = &lane1Buckets;  lanes[1].renderYSpan = &lane1YSpan;
+#if TEXTURE_MAPPING
+    lanes[0].textureQueue = &textureQueue; lanes[1].textureQueue = &lane1Texture; lane1Texture.clear();
+#endif
+    lane1Queue.clear(); lane1Buckets.clear(); lane1YSpan.clear();
+    for (PrepareLane& L : lanes) { L.drawnObjs = 0; for (int q = 0; q < 32; ++q) { L.prof_cnt[q] = 0; L.prof_cyc[q] = 0; } }
+    prepCam[0] = camCosX; prepCam[1] = camSinX; prepCam[2] = camCosY; prepCam[3] = camSinY; prepCam[4] = camCosZ; prepCam[5] = camSinZ;
+    const size_t nObjs = objects.size();
+    lastPrepareSplit = 0;
+    if (prepareExecutor.start && prepareExecutor.join && nObjs > 1) {
+        // split point: half of the enabled objects' vertex count (a cost proxy; the order of the lanes is the serial order)
+        uint64_t total = 0;
+        for (const Object* o : objects) if (o->enabled) total += o->vertices.size() + o->triangles.size();
+        uint64_t acc = 0; size_t k = 0;
+        for (; k < nObjs; ++k) { const Object* o = objects[k]; if (o->enabled) acc += o->vertices.size() + o->triangles.size(); if (2 * acc >= total) { ++k; break; } }
+        if (k > 0 && k < nObjs) {
+            lane1First = k; lane1Last = nObjs; lastPrepareSplit = k;
+            prepareExecutor.start(prepareExecutor.user, [](void* self) { Scene* sc = static_cast<Scene*>(self); sc->prepareObjects(sc->lanes[1], sc->lane1First, sc->lane1Last); }, this);
+            prepareObjects(lanes[0], 0, k);
+            prepareExecutor.join(prepareExecutor.user);
+#if TEXTURE_MAPPING
+            const uint32_t uvOff = (uint32_t)textureQueue.size();
+            for (RenderTri& rt : lane1Queue) if (rt.uvIndex != UINT32_MAX) rt.uvIndex += uvOff;
+            textureQueue.insert(textureQueue.end(), lane1Texture.begin(), lane1Texture.end());
+#endif
+            renderQueue.insert(renderQueue.end(), lane1Queue.begin(), lane1Queue.end());
+            renderBuckets.insert(renderBuckets.end(), lane1Buckets.begin(), lane1Buckets.end());
+            renderYSpan.insert(renderYSpan.end(), lane1YSpan.begin(), lane1YSpan.end());
+        } else prepareObjects(lanes[0], 0, nObjs);
+    } else {
+        prepareObjects(lanes[0], 0, nObjs);
     }
+    const int drawnObjs = lanes[0].drawnObjs + lanes[1].drawnObjs;
+#if JET_PROFILE
+    for (const PrepareLane& L : lanes) for (int q = 0; q < JP_N && q < 32; ++q) { jet_prof_cnt[q] += L.prof_cnt[q]; jet_prof_cyc[q] += L.prof_cyc[q]; }
+#endif
     lastFrameDrawnObjects   = drawnObjs;
     lastFrameDrawnTriangles = static_cast<int>(renderQueue.size());
 
@@ -848,8 +897,24 @@ void Scene::clearBand(int yMin, int yMax) {
 }
 
 void Scene::rasterizeBand(int yMin, int yMax, uint8_t* triangleFlags) {
+    const int rasterized = rasterizeBandImpl(yMin, yMax, triangleFlags, nullptr, bandKeyMin, bandKeyMax, true);
+    if (!triangleFlags) lastFrameRasterizedTriangles = rasterized;
+}
+
+// Thread-safe band entry (multi-core rendering): an explicit framebuffer base and depth gate instead of the
+// shared setFramebuffer/setBandDepthGate state, the triangle count returned instead of written to
+// lastFrameRasterizedTriangles, and no writes to the global JET_PROFILE counters. Reads only state that
+// prepareFrame/buildBandLists left behind, so two threads may run it on disjoint rows at the same time.
+int Scene::rasterizeBandInto(int yMin, int yMax, uint16_t* framebufferBase, int32_t keyMin, int32_t keyMax) {
+    return rasterizeBandImpl(yMin, yMax, nullptr, framebufferBase, keyMin, keyMax, false);
+}
+
+int Scene::rasterizeBandImpl(int yMin, int yMax, uint8_t* triangleFlags, uint16_t* framebufferBase,
+                             int32_t keyMin, int32_t keyMax, bool profile) {
 #if JET_PROFILE
-    const uint32_t jp0 = jet_prof_now();
+    const uint32_t jp0 = profile ? jet_prof_now() : 0;
+#else
+    (void)profile;
 #endif
     // Create a thread-local copy of the rasteriser so each band worker has
     // its own yBandMin/yBandMax. Only framebuffer/zbuffer ptrs are shared;
@@ -857,6 +922,7 @@ void Scene::rasterizeBand(int yMin, int yMax, uint8_t* triangleFlags) {
     Rasterizer bandRast = *renderer;
     bandRast.yBandMin = yMin;
     bandRast.yBandMax = yMax;
+    if (framebufferBase) bandRast.setFramebuffer(framebufferBase);
 
     // 4) Flush. Count triangles that actually entered the rasterizer
     // (drawTriangle returned true). Triangles dropped by per-tri checks
@@ -871,9 +937,9 @@ void Scene::rasterizeBand(int yMin, int yMax, uint8_t* triangleFlags) {
     for (const int32_t idx : walk) {
         if (!useList && (renderYSpan[2 * idx + 1] < yMin || renderYSpan[2 * idx] >= yMax)) continue;
         const RenderTri& t = renderQueue[idx];
-        if (bandKeyMin != INT32_MIN || bandKeyMax != INT32_MAX) {   // setBandDepthGate: far / near split around an externally drawn layer
+        if (keyMin != INT32_MIN || keyMax != INT32_MAX) {   // setBandDepthGate: far / near split around an externally drawn layer
             const int32_t key = t.avgZ - static_cast<int32_t>(t.zBias) * 256;
-            if (key < bandKeyMin || key >= bandKeyMax) continue;
+            if (key < keyMin || key >= keyMax) continue;
         }
 #if JET_FLAT_KERNEL
         if (t.flatOpaque && !bandRast.wireframeMode && !bandRast.interlacedMode && !bandRast.checkerboardMode) {
@@ -896,9 +962,11 @@ void Scene::rasterizeBand(int yMin, int yMax, uint8_t* triangleFlags) {
             const int rows = bandRast.drawFlatOpaque(x1, y1, x2, y2, x3, y3, minX, maxX, minY, maxY, t.flatColor);
             if (rows >= 0) {
 #if JET_PROFILE
+                if (profile) {
                 ++jet_prof_cnt[JP_TRI_SETUP];
                 jet_prof_cnt[JP_TRI_ROWS] += (uint32_t)rows;
                 jet_prof_cyc[JP_TRI_ROWS] += jet_prof_now() - jpk;
+                }
 #endif
                 ++rasterized;
                 if (triangleFlags) triangleFlags[idx] = 1;
@@ -931,10 +999,10 @@ void Scene::rasterizeBand(int yMin, int yMax, uint8_t* triangleFlags) {
             if (triangleFlags) triangleFlags[idx] = 1;
         }
     }
-    if (!triangleFlags) lastFrameRasterizedTriangles = rasterized;
 #if JET_PROFILE
-    jet_prof_cyc[JP_BAND_WALK] += jet_prof_now() - jp0; ++jet_prof_cnt[JP_BAND_WALK];
+    if (profile) { jet_prof_cyc[JP_BAND_WALK] += jet_prof_now() - jp0; ++jet_prof_cnt[JP_BAND_WALK]; }
 #endif
+    return rasterized;
 }
 
 void Scene::render(RasterExecutor executor) {
@@ -1098,7 +1166,7 @@ void Scene::getStatistics(int& objectCount, int& triangleCount, int& vertexCount
     }
 }
 
-void PERF_CRITICAL Scene::renderObject(Object* obj,
+void PERF_CRITICAL Scene::renderObject(PrepareLane& L, Object* obj,
                                      int32_t camCosX, int32_t camSinX,
                                      int32_t camCosY, int32_t camSinY,
                                      int32_t camCosZ, int32_t camSinZ,
@@ -1119,7 +1187,13 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
     // (one render task), so plain static is fine here. PipelineVertex keeps
     // only transformed attributes; mesh UVs are fetched for visible textured
     // faces below. The loop writes every live field, with no upfront copy.
-    static std::vector<PipelineVertex> transformedVertices;
+    std::vector<PipelineVertex>& transformedVertices = L.transformedVertices;   // per lane (was a function static: one render task only)
+    std::vector<RenderTri>& renderQueue = *L.renderQueue;
+    std::vector<uint8_t>& renderBuckets = *L.renderBuckets;
+    std::vector<int16_t>& renderYSpan = *L.renderYSpan;
+#if TEXTURE_MAPPING
+    std::vector<TriangleUV>& textureQueue = *L.textureQueue;
+#endif
     const size_t vertCount = meshSource->vertices.size();
     transformedVertices.resize(vertCount);
 
@@ -1375,9 +1449,9 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
     // Transform vertices and normals, writing only live projected attributes.
     const Vector3* packedPositions = meshSource->cachedPositions();
 #if JET_PROFILE
-    jet_prof_cnt[JP_XFORM] += (uint32_t)vertCount;
+    L.prof_cnt[JP_XFORM] += (uint32_t)vertCount;
     const uint32_t jpv0 = jet_prof_now();
-    jet_prof_cyc[JP_OBJ] += jpv0 - jpo0;
+    L.prof_cyc[JP_OBJ] += jpv0 - jpo0;
 #endif
     for (size_t vi = 0; vi < vertCount; ++vi) {
         const Object::Vertex& srcVert = meshSource->vertices[vi];
@@ -1437,7 +1511,7 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
     }
 
 #if JET_PROFILE
-    jet_prof_cyc[JP_VERTS] += jet_prof_now() - jpv0;
+    L.prof_cyc[JP_VERTS] += jet_prof_now() - jpv0;
 #endif
 #if SORT_TRIANGLES
     // Sort the triangles by depth. Only intra-bucket order of the global
@@ -1560,7 +1634,7 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
         // subsumes the depth-fog alpha=0 early-out that drawTriangle
         // would have done after a full setup.
 #if JET_PROFILE
-        struct JpEmitScope { uint32_t t0; ~JpEmitScope() { jet_prof_cyc[JP_EMIT] += jet_prof_now() - t0; ++jet_prof_cnt[JP_EMIT]; } } jpe{jet_prof_now()};
+        struct JpEmitScope { uint32_t t0; uint32_t* cyc; uint32_t* cnt; ~JpEmitScope() { cyc[JP_EMIT] += jet_prof_now() - t0; ++cnt[JP_EMIT]; } } jpe{jet_prof_now(), L.prof_cyc, L.prof_cnt};
 #endif
         const int32_t avgZ = (a.position.z + b.position.z + c.position.z) / 3;
         if (avgZ > camera->farPlane || avgZ < camera->nearPlane) return;
@@ -1632,7 +1706,7 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
         }
 #endif
 #if JET_PROFILE
-        const uint32_t jpe1 = jet_prof_now(); jet_prof_cyc[JP_EMIT_CULL] += jpe1 - jpe.t0;
+        const uint32_t jpe1 = jet_prof_now(); L.prof_cyc[JP_EMIT_CULL] += jpe1 - jpe.t0;
 #endif
 
         renderQueue.emplace_back();
@@ -1698,7 +1772,7 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
         }
 #endif
 #if JET_PROFILE
-        const uint32_t jpe2 = jet_prof_now(); jet_prof_cyc[JP_EMIT_BUILD] += jpe2 - jpe1; ++jet_prof_cnt[JP_EMIT_BUILD];
+        const uint32_t jpe2 = jet_prof_now(); L.prof_cyc[JP_EMIT_BUILD] += jpe2 - jpe1; ++L.prof_cnt[JP_EMIT_BUILD];
 #endif
         // Preserve the old stable 64-bucket ordering exactly, including
         // noWriteZBuffer taking precedence when both special flags are set.
@@ -1732,7 +1806,7 @@ void PERF_CRITICAL Scene::renderObject(Object* obj,
             renderYSpan.push_back((int16_t)std::max<int32_t>(-32768, std::min<int32_t>(32767, yhi)));
         }
 #if JET_PROFILE
-        jet_prof_cyc[JP_EMIT_TAIL] += jet_prof_now() - jpe2;
+        L.prof_cyc[JP_EMIT_TAIL] += jet_prof_now() - jpe2;
 #endif
     };
 

@@ -106,6 +106,15 @@ public:
     ///        Lets a caller split one prepared frame into a far pass, something drawn
     ///        by other means (a column-rendered terrain), and a near pass. Default: all.
     void setBandDepthGate(int32_t keyMin, int32_t keyMax) { bandKeyMin = keyMin; bandKeyMax = keyMax; }
+    /// @brief Multi-core prepareFrame: `start` runs fn(arg) on another core and returns at once, `join` blocks until it has
+    /// returned. With both set, prepareFrame splits the enabled objects into two ranges by vertex count (serial order kept).
+    struct PrepareExecutor { void (*start)(void* user, void (*fn)(void*), void* arg) = nullptr; void (*join)(void* user) = nullptr; void* user = nullptr; };
+    void setPrepareExecutor(const PrepareExecutor& e) { prepareExecutor = e; }
+    PrepareExecutor prepareExecutor;
+    size_t lastPrepareSplit = 0;   // objects index where lane 1 started (0 = serial), for diagnostics
+    /// @brief Thread-safe rasterizeBand for multi-core rendering: explicit framebuffer base (row 0 = engine row 0,
+    /// like setFramebuffer) and depth gate, returns the rasterized-triangle count, touches no shared state.
+    int rasterizeBandInto(int yMin, int yMax, uint16_t* framebufferBase, int32_t keyMin = INT32_MIN, int32_t keyMax = INT32_MAX);
 
     /// @brief Clear only the rows [yMin, yMax) of the current framebuffer without
     ///        re-running the transform or sort pipeline. Use this for bands 1+ when the
@@ -145,6 +154,8 @@ public:
     void buildBandLists(int bandRows);
     /// @brief Storage address of the render queue (placement diagnostics).
     const void* queueStorage() const { return renderQueue.data(); }
+    /// @brief Storage address of the lane-1 render queue (multi-core prepareFrame placement diagnostics).
+    const void* lane1QueueStorage() const { return lane1Queue.data(); }
 
     /// @brief Enable or disable per-frame framebuffer clearing.
     /// @param clear True to clear before rendering, false to preserve previous content.
@@ -293,6 +304,30 @@ private:
     // at emit time so rasterizeBand() can reject out-of-band triangles without
     // touching the (possibly external-RAM) RenderTri itself.
     std::vector<int16_t> renderYSpan;
+    // Multi-core prepareFrame: objects [0, k) emit into lane 0 (the members above), objects [k, N) into lane 1 on
+    // another core; lane 1 is appended to lane 0 afterwards, so insertion order (the painter's tie order) is exactly
+    // the serial order. Each lane has its own transform scratch and profile counters.
+    struct PrepareLane {
+        std::vector<RenderTri>* renderQueue = nullptr;
+        std::vector<uint8_t>* renderBuckets = nullptr;
+        std::vector<int16_t>* renderYSpan = nullptr;
+#if TEXTURE_MAPPING
+        std::vector<TriangleUV>* textureQueue = nullptr;
+#endif
+        std::vector<PipelineVertex> transformedVertices;
+        uint32_t prof_cnt[32] = {}, prof_cyc[32] = {};   // JET_PROFILE counters of this lane, added to the globals after the merge
+        int drawnObjs = 0;
+    };
+    PrepareLane lanes[2];
+    std::vector<RenderTri> lane1Queue;
+    std::vector<uint8_t> lane1Buckets;
+    std::vector<int16_t> lane1YSpan;
+#if TEXTURE_MAPPING
+    std::vector<TriangleUV> lane1Texture;
+#endif
+    int32_t prepCam[6] = {};   // camera cos/sin of the frame, for lane 1
+    size_t lane1First = 0, lane1Last = 0;
+    void prepareObjects(PrepareLane& L, size_t first, size_t last);
     // Painter's-sort output as indices into renderQueue, rebuilt by
     // prepareFrame() each frame. Sorting (scattering) 4-byte indices
     // instead of whole RenderTri structs avoids a full second copy of the
@@ -337,7 +372,8 @@ private:
                     int32_t camCosY, int32_t camSinY,
                     int32_t camCosZ, int32_t camSinZ) const;
 
-    void renderObject(Object* obj,
+    int rasterizeBandImpl(int yMin, int yMax, uint8_t* triangleFlags, uint16_t* framebufferBase, int32_t keyMin, int32_t keyMax, bool profile);
+    void renderObject(PrepareLane& L, Object* obj,
                       int32_t camCosX, int32_t camSinX,
                       int32_t camCosY, int32_t camSinY,
                       int32_t camCosZ, int32_t camSinZ,
